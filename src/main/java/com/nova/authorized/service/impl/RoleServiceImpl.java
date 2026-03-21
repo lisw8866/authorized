@@ -42,15 +42,7 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public Long create(Long tenantId, RoleCreateRequest request) {
-        if (AuthHolder.getLoginUser().getTenantId() != 0L) {
-            // 非平台超管用户 不能创建平台级别角色
-//            if (request.getScopeType().equals(PermissionScope.PLATFORM.getCode())) {
-//                throw new BusinessException(HttpStatus.FORBIDDEN, "Invalid role scope type");
-//            }
-//            // 非平台超管用户 创建租户级别角色, scopeId 需要和当前登陆用户的 tenantId 相同
-//            if (request.getScopeType().equals(PermissionScope.TENANT.getCode()) && !tenantId.equals(request.getScopeId())) {
-//                throw new BusinessException(HttpStatus.FORBIDDEN, "Invalid role scope id");
-//            }
+        if (AuthHolder.getLoginUser() != null && AuthHolder.getLoginUser().getTenantId() != 0L) {
             //  非平台超管用户 不能创建其他租户的角色
             if (!tenantId.equals(AuthHolder.getLoginUser().getTenantId())) {
                 throw new BusinessException(HttpStatus.FORBIDDEN, "Invalid tenant id");

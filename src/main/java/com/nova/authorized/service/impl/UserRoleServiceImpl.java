@@ -38,7 +38,7 @@ public class UserRoleServiceImpl implements UserRoleService {
     @Override
     public List<UserRole> list(Long tenantId, Long userId) {
         // 非平台级别超管用户 需要验证用户是否属于当前租户
-        if (AuthHolder.getLoginUser().getTenantId() != 0L) {
+        if (AuthHolder.getLoginUser() != null && AuthHolder.getLoginUser().getTenantId() != 0L) {
             // 不能查其他租户的用户绑定角色
             if (!AuthHolder.getLoginUser().getTenantId().equals(tenantId)) {
                 throw new BusinessException(HttpStatus.FORBIDDEN, "Invalid tenant ID");
