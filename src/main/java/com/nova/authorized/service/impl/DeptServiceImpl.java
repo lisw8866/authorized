@@ -100,15 +100,6 @@ public class DeptServiceImpl implements DeptService {
     }
 
     @Override
-    public List<DeptVO> treeList(Long tenantId) {
-        List<Dept> depts = this.deptDao.selectList(new LambdaQueryWrapper<Dept>()
-                .eq(Dept::getTenantId, tenantId)
-                .eq(Dept::getStatus, DeptStatus.ACTIVE.getCode())
-                .orderByAsc(Dept::getSortOrder));
-        return deptConverter.toVOList(depts);
-    }
-
-    @Override
     public boolean checkCodeExists(Long tenantId, Long deptId, String code) {
         LambdaQueryWrapper<Dept> wrapper = new LambdaQueryWrapper<Dept>()
                 .eq(Dept::getTenantId, tenantId).eq(Dept::getCode, code);

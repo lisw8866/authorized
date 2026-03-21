@@ -28,8 +28,6 @@ public interface DeptService {
 
     DeptVO getDetailById(Long tenantId, Long id);
 
-    List<DeptVO> treeList(Long tenantId);
-
     boolean checkCodeExists(Long tenantId, Long deptId, String code);
 
     void changeStatus(Long tenantId, Long id, DeptStatus status);
