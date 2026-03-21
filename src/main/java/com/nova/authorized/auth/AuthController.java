@@ -3,6 +3,8 @@ package com.nova.authorized.auth;
 import com.nova.authorized.entity.vo.TenantUserDetailVO;
 import com.nova.authorized.service.AuthService;
 import com.nova.authorized.entity.dto.user.ChangePasswordRequest;
+import com.nova.authorized.entity.dto.user.UserRegisterRequest;
+import com.nova.authorized.service.RegisterService;
 import io.jsonwebtoken.Claims;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -25,11 +27,14 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final AuthService authService;
     private final JwtProvider jwtProvider;
+    private final RegisterService registerService;
 
-    public AuthController(AuthenticationManager authenticationManager, AuthService authService, JwtProvider jwtProvider) {
+    public AuthController(AuthenticationManager authenticationManager, AuthService authService,
+                          JwtProvider jwtProvider, RegisterService registerService) {
         this.authenticationManager = authenticationManager;
         this.authService = authService;
         this.jwtProvider = jwtProvider;
+        this.registerService = registerService;
     }
 
     @Operation(summary = "直接登录")
@@ -90,6 +95,12 @@ public class AuthController {
         response.setTempToken(this.jwtProvider.generateTempToken(authUser.getUserId()));
         response.setTenants(tenantOptions);
         return response;
+    }
+
+    @Operation(summary = "用户注册")
+    @PostMapping(value = "/register")
+    public void register(@RequestBody @Valid UserRegisterRequest request) {
+        this.registerService.register(request);
     }
 
     @Operation(summary = "选择租户")

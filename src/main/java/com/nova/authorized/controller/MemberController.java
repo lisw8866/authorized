@@ -8,11 +8,24 @@ import com.nova.authorized.entity.dto.member.MemberUpdateRequest;
 import com.nova.authorized.entity.dto.tenant.UserTenantCreateRequest;
 import com.nova.authorized.entity.dto.tenant.UserTenantQueryRequest;
 import com.nova.authorized.entity.dto.tenant.UserTenantUpdateRequest;
+import com.nova.authorized.entity.dto.user.UserRegisterRequest;
 import com.nova.authorized.entity.po.UserRole;
 import com.nova.authorized.entity.vo.TenantUserDetailVO;
+import com.nova.authorized.entity.vo.DeptVO;
+import com.nova.authorized.entity.vo.WorkspaceVO;
 import com.nova.authorized.enums.UserTenantStatus;
+import com.nova.authorized.service.RegisterService;
 import com.nova.authorized.service.UserRoleService;
 import com.nova.authorized.service.UserTenantService;
+import com.nova.authorized.dao.DeptDao;
+import com.nova.authorized.dao.UserDeptDao;
+import com.nova.authorized.dao.WorkspaceDao;
+import com.nova.authorized.dao.UserWorkspaceDao;
+import com.nova.authorized.entity.po.UserDept;
+import com.nova.authorized.entity.po.UserWorkspace;
+import com.nova.authorized.converter.DeptConverter;
+import com.nova.authorized.converter.WorkspaceConverter;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -29,12 +42,28 @@ import java.util.List;
 public class MemberController {
 
     private final UserTenantService userTenantService;
-
     private final UserRoleService userRoleService;
+    private final RegisterService registerService;
+    private final DeptDao deptDao;
+    private final UserDeptDao userDeptDao;
+    private final DeptConverter deptConverter;
+    private final WorkspaceDao workspaceDao;
+    private final UserWorkspaceDao userWorkspaceDao;
+    private final WorkspaceConverter workspaceConverter;
 
-    public MemberController(UserTenantService userTenantService, UserRoleService userRoleService) {
+    public MemberController(UserTenantService userTenantService, UserRoleService userRoleService,
+                             RegisterService registerService, DeptDao deptDao, UserDeptDao userDeptDao,
+                             DeptConverter deptConverter, WorkspaceDao workspaceDao,
+                             UserWorkspaceDao userWorkspaceDao, WorkspaceConverter workspaceConverter) {
         this.userTenantService = userTenantService;
         this.userRoleService = userRoleService;
+        this.registerService = registerService;
+        this.deptDao = deptDao;
+        this.userDeptDao = userDeptDao;
+        this.deptConverter = deptConverter;
+        this.workspaceDao = workspaceDao;
+        this.userWorkspaceDao = userWorkspaceDao;
+        this.workspaceConverter = workspaceConverter;
     }
 
     @Operation(summary = "分页查询成员")
@@ -120,6 +149,34 @@ public class MemberController {
     @PreAuthorize("@rbacService.hasPermission('member:query')")
     public boolean checkUsernameExists(@AuthenticationPrincipal AuthUser principal, @RequestParam(name = "username") String username) {
         return this.userTenantService.existsByUsername(principal.getTenantId(), username);
+    }
+
+    @Operation(summary = "查询成员所属部门")
+    @GetMapping(value = "/{userId}/dept")
+    @PreAuthorize("@rbacService.hasPermission('member:query')")
+    public List<DeptVO> listMemberDept(@AuthenticationPrincipal AuthUser principal, @PathVariable(name = "userId") Long userId) {
+        List<UserDept> userDepts = this.userDeptDao.selectList(new LambdaQueryWrapper<UserDept>()
+                .eq(UserDept::getTenantId, principal.getTenantId())
+                .eq(UserDept::getUserId, userId));
+        return userDepts.stream()
+                .map(ud -> this.deptDao.selectById(ud.getDeptId()))
+                .filter(d -> d != null)
+                .map(this.deptConverter::toVO)
+                .toList();
+    }
+
+    @Operation(summary = "查询成员所属工作空间")
+    @GetMapping(value = "/{userId}/workspace")
+    @PreAuthorize("@rbacService.hasPermission('member:query')")
+    public List<WorkspaceVO> listMemberWorkspace(@AuthenticationPrincipal AuthUser principal, @PathVariable(name = "userId") Long userId) {
+        List<UserWorkspace> userWorkspaces = this.userWorkspaceDao.selectList(new LambdaQueryWrapper<UserWorkspace>()
+                .eq(UserWorkspace::getTenantId, principal.getTenantId())
+                .eq(UserWorkspace::getUserId, userId));
+        return userWorkspaces.stream()
+                .map(uw -> this.workspaceDao.selectById(uw.getWorkspaceId()))
+                .filter(w -> w != null)
+                .map(this.workspaceConverter::toVO)
+                .toList();
     }
 
 }
