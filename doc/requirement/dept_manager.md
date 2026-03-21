@@ -345,7 +345,7 @@ sys_user → sys_user_dept → sys_user_role → sys_role(DEPARTMENT类型)
 ### 用户维度部门查询
 | 方法 | 路径 | 描述 | 状态 | 优先级 |
 |------|------|------|------|--------|
-| GET | `/member/{userId}/dept` | 查询用户所属部门 | ⬜ 未实现 | 🟡 中 |
+| GET | `/member/{userId}/dept` | 查询用户所属部门 | ✅ 已实现 | 🟡 中 |
 
 ### 待办事项
 

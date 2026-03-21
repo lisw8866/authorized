@@ -558,7 +558,7 @@ graph TD
 ### 认证相关接口 (`/auth`)
 | 方法 | 路径 | 描述 | 状态 | 优先级 |
 |------|------|------|------|--------|
-| POST | `/auth/register` | 用户注册 | ⬜ 未实现 | 🔴 高 |
+| POST | `/auth/register` | 用户注册 | ✅ 已实现 | 🔴 高 |
 | POST | `/auth/login-temp` | 临时登录（双阶段） | ✅ 已实现 | — |
 | POST | `/auth/select-tenant` | 选择租户 | ✅ 已实现 | — |
 | POST | `/auth/login` | 直接登录 | ✅ 已实现 | — |

@@ -326,7 +326,7 @@
 ### 待实现接口
 | 方法 | 路径 | 描述 | 状态 | 优先级 |
 |------|------|------|------|--------|
-| POST | `/auth/register` | 用户注册 | ⬜ 未实现 | 🔴 高 |
+| POST | `/auth/register` | 用户注册 | ✅ 已实现 | 🔴 高 |
 | PUT | `/auth/change-password` | 修改密码 | ✅ 已实现 | 🔴 高 |
 | POST | `/auth/forgot-password` | 发起密码重置 | ⬜ 未实现（依赖短信/邮件） | 🟡 中 |
 | POST | `/auth/reset-password` | 执行密码重置 | ⬜ 未实现（依赖短信/邮件） | 🟡 中 |

@@ -423,7 +423,7 @@ sys_user → sys_user_workspace → sys_user_role → sys_role(PROJECT类型)
 ### 用户维度工作空间查询
 | 方法 | 路径 | 描述 | 状态 | 优先级 |
 |------|------|------|------|--------|
-| GET | `/member/{userId}/workspace` | 查询用户所属工作空间 | ⬜ 未实现 | 🟡 中 |
+| GET | `/member/{userId}/workspace` | 查询用户所属工作空间 | ✅ 已实现 | 🟡 中 |
 
 ### 待办事项
 
