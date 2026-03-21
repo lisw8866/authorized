@@ -98,6 +98,23 @@ Base URL: `http://{host}:8080`
 
 ---
 
+### POST /auth/register — 用户注册
+
+**无需认证**
+
+请求体：
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| username | String | 否 | 用户名 |
+| email | String | 否 | 邮箱（与 phone 至少填一个） |
+| phone | String | 否 | 手机号 |
+| password | String | 否 | 密码（不填则状态为 INIT） |
+
+> 注册会自动创建个人租户（PERSONAL 类型）、管理员角色并绑定租户级权限。
+
+---
+
 ### GET /auth/current — 获取当前用户信息及权限
 
 **需要认证**
@@ -358,6 +375,26 @@ Base URL: `http://{host}:8080`
 **权限**：`member:query`
 
 查询参数：`username`（必填）
+
+---
+
+### GET /member/{userId}/dept — 查询成员所属部门
+
+**权限**：`member:query`
+
+路径参数：`userId` — 用户ID
+
+响应体：`List<DeptVO>`（部门对象列表）
+
+---
+
+### GET /member/{userId}/workspace — 查询成员所属工作空间
+
+**权限**：`member:query`
+
+路径参数：`userId` — 用户ID
+
+响应体：`List<WorkspaceVO>`（工作空间对象列表）
 
 ---
 
