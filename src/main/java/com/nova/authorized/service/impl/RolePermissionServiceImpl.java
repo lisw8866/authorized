@@ -135,7 +135,7 @@ public class RolePermissionServiceImpl implements RolePermissionService {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "This role does not exist");
         }
         // 验证此角色是否属于此租户
-        if (!AuthHolder.isPlatformAdmin()) {
+        if (AuthHolder.isLoggedIn() && !AuthHolder.isPlatformAdmin()) {
             if (!Objects.equals(vo.getTenantId(), AuthHolder.getLoginUser().getTenantId())) {
                 throw new BusinessException(HttpStatus.FORBIDDEN, "This role does not belong to the current tenant");
             }

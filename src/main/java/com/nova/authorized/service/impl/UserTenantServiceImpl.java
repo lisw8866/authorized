@@ -35,7 +35,7 @@ public class UserTenantServiceImpl implements UserTenantService {
 
     @Override
     public IPage<TenantUserDetailVO> pageDetailList(UserTenantQueryRequest request, ApiPageParam apiPageParam) {
-        if (!AuthHolder.isPlatformAdmin()) {
+        if (AuthHolder.isLoggedIn() && !AuthHolder.isPlatformAdmin()) {
             request.setTenantId(AuthHolder.getLoginUser().getTenantId());
         }
         return this.userTenantDao.pageDetailList(request, ApiPageAdapter.toPage(apiPageParam));
@@ -55,8 +55,7 @@ public class UserTenantServiceImpl implements UserTenantService {
 
     @Override
     public TenantUserDetailVO getDetailById(Long tenantId, Long userId) {
-        if (!AuthHolder.isPlatformAdmin()) {
-            // 非平台超管用户 不能 操作其他租户
+        if (AuthHolder.isLoggedIn() && !AuthHolder.isPlatformAdmin()) {
             if (!tenantId.equals(AuthHolder.getLoginUser().getTenantId())) {
                 throw new BusinessException(HttpStatus.FORBIDDEN, "Requires platform super administrator privileges");
             }
@@ -66,8 +65,7 @@ public class UserTenantServiceImpl implements UserTenantService {
 
     @Override
     public void create(Long tenantId, Long userId, UserTenantCreateRequest request) {
-        if (!AuthHolder.isPlatformAdmin()) {
-            // 非平台超管用户 不能 操作其他租户
+        if (AuthHolder.isLoggedIn() && !AuthHolder.isPlatformAdmin()) {
             if (!tenantId.equals(AuthHolder.getLoginUser().getTenantId())) {
                 throw new BusinessException(HttpStatus.FORBIDDEN, "Requires platform super administrator privileges");
             }
@@ -83,8 +81,7 @@ public class UserTenantServiceImpl implements UserTenantService {
 
     @Override
     public void update(Long tenantId, Long userId, UserTenantUpdateRequest request) {
-        if (!AuthHolder.isPlatformAdmin()) {
-            // 非平台超管用户 不能 操作其他租户
+        if (AuthHolder.isLoggedIn() && !AuthHolder.isPlatformAdmin()) {
             if (!tenantId.equals(AuthHolder.getLoginUser().getTenantId())) {
                 throw new BusinessException(HttpStatus.FORBIDDEN, "Requires platform super administrator privileges");
             }
@@ -97,8 +94,7 @@ public class UserTenantServiceImpl implements UserTenantService {
 
     @Override
     public void changeStatus(Long tenantId, Long userId, UserTenantStatus status) {
-        if (!AuthHolder.isPlatformAdmin()) {
-            // 非平台超管用户 不能 操作其他租户
+        if (AuthHolder.isLoggedIn() && !AuthHolder.isPlatformAdmin()) {
             if (!tenantId.equals(AuthHolder.getLoginUser().getTenantId())) {
                 throw new BusinessException(HttpStatus.FORBIDDEN, "Requires platform super administrator privileges");
             }

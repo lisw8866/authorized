@@ -88,7 +88,7 @@ public class RoleServiceImpl implements RoleService {
     public IPage<RoleVO> pageList(RoleQueryRequest request, ApiPageParam apiPageParam) {
         Page<Role> page = ApiPageAdapter.toPage(apiPageParam);
         // 非平台级超管用户 只能查询当前租户信息
-        if (!AuthHolder.isPlatformAdmin()) {
+        if (AuthHolder.isLoggedIn() && !AuthHolder.isPlatformAdmin()) {
             request.setTenantId(AuthHolder.getLoginUser().getTenantId());
         }
         return this.roleDao.pageList(request, page);
@@ -97,7 +97,7 @@ public class RoleServiceImpl implements RoleService {
     @Override
     public List<RoleVO> list(RoleQueryRequest request) {
         // 非平台级超管用户 只能查询当前租户信息
-        if (!AuthHolder.isPlatformAdmin()) {
+        if (AuthHolder.isLoggedIn() && !AuthHolder.isPlatformAdmin()) {
             request.setTenantId(AuthHolder.getLoginUser().getTenantId());
         }
         return this.roleDao.list(request);

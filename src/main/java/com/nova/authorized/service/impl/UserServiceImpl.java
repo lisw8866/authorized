@@ -84,7 +84,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void updateById(Long tenantId, UserUpdateRequest request) {
-        if (!AuthHolder.isPlatformAdmin()) {
+        if (AuthHolder.isLoggedIn() && !AuthHolder.isPlatformAdmin()) {
             // 非平台超管用户 不能 操作其他租户 的用户
             if (!tenantId.equals(AuthHolder.getLoginUser().getTenantId())) {
                 throw new BusinessException(HttpStatus.FORBIDDEN, "Invalid tenant id");

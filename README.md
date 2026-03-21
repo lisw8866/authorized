@@ -88,3 +88,4 @@ boolean hasPermission(userId, permissionCode, scopeType, scopeId) {
 }
 
 ```
+
