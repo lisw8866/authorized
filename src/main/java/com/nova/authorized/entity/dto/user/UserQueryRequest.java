@@ -10,4 +10,8 @@ public class UserQueryRequest {
     private String username;
 
     private Long userId;
+
+    private String email;
+
+    private String phone;
 }

@@ -53,9 +53,9 @@ public class DeptController {
     }
 
     @Operation(summary = "树形查询部门")
-    @GetMapping("/tree")
+    @GetMapping("/list")
     @PreAuthorize("@rbacService.hasPermission('dept:query')")
-    public List<DeptVO> treeList(@AuthenticationPrincipal AuthUser principal, DeptQueryRequest request) {
+    public List<DeptVO> list(@AuthenticationPrincipal AuthUser principal, DeptQueryRequest request) {
         return this.deptService.list(request);
     }
 

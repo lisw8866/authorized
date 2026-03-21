@@ -47,10 +47,20 @@ public class SecurityConfig {
         http
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/login", "/auth/login-temp", "/auth/register", "/auth/forgot-password", "/auth/reset-password", "/auth/captcha/send").permitAll() // 放行登录注册
+                        .requestMatchers(
+                                "/auth/login", "/auth/login-temp", "/auth/register",
+                                "/auth/forgot-password", "/auth/reset-password", "/auth/captcha/send"
+                        ).permitAll()
                         .requestMatchers("/auth/select-tenant").hasAuthority("ROLE_TEMP_USER")
-//                        .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/register").permitAll()
-                        .anyRequest().authenticated() // 其他请求需要 JWT 验证
+                        .requestMatchers(
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**",
+                                "/v3/api-docs.yaml",
+                                "/swagger-resources/**",
+                                "/webjars/**"
+                        ).permitAll()
+                        .anyRequest().authenticated()
                 )
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

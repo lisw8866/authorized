@@ -26,9 +26,7 @@ public interface AuthService {
             @NotNull(message = "User ID can not be null") Long userId
     );
 
-    List<TenantUserDetailVO> loadUserTenantDetailByUserId(
-            @NotNull(message = "User ID can not be null") Long userId
-    );
+    List<TenantUserDetailVO> loadUserTenantDetailByUserId(@NotNull(message = "User ID can not be null") Long userId);
 
     List<String> loadRoles(Long tenantId, Long userId);
 

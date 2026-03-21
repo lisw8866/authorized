@@ -2,9 +2,7 @@ package com.nova.authorized.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.nova.authorized.auth.AuthCurrentResponse;
-import com.nova.authorized.auth.JwtProvider;
-import com.nova.authorized.auth.LoginResponse;
+import com.nova.authorized.auth.*;
 import com.nova.authorized.dao.PermissionDao;
 import com.nova.authorized.dao.RoleDao;
 import com.nova.authorized.dao.UserDao;
@@ -21,10 +19,12 @@ import com.nova.authorized.enums.RoleStatus;
 import com.nova.authorized.exception.BusinessException;
 import com.nova.authorized.service.*;
 import io.jsonwebtoken.Claims;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 @Service
@@ -87,11 +87,18 @@ public class AuthServiceImpl implements AuthService {
         if (vo == null) {
             return null;
         }
-        List<String> roles = this.loadRoles(tenantId, userId);
-        List<String> permissions = this.loadAuthorize(tenantId, userId);
+        AuthUser loginUser = AuthHolder.getLoginUser();
+        if (loginUser == null) {
+            return null;
+        }
+        Collection<? extends GrantedAuthority> authorities = loginUser.getAuthorities();
+        List<String> roles = authorities.stream().map(GrantedAuthority::getAuthority)
+                .filter(a -> a.startsWith("ROLE_"))
+                .map(a -> a.substring("ROLE_".length()))
+                .toList();
         // loadAuthorize 返回的是 roles + AUTHORIZE_xxx，需要过滤出纯权限编码
-        List<String> permissionCodes = permissions.stream()
-                .filter(p -> p.startsWith("AUTHORIZE_"))
+        List<String> permissionCodes =  authorities.stream().map(GrantedAuthority::getAuthority)
+                .filter(p -> p.startsWith("AUTHORIZE_")).map(p -> p.substring("AUTHORIZE_".length()))
                 .toList();
 
         AuthCurrentResponse response = new AuthCurrentResponse();

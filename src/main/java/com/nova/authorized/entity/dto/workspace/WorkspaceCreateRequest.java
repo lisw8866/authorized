@@ -1,4 +1,4 @@
-package com.nova.authorized.entity.dto;
+package com.nova.authorized.entity.dto.workspace;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

@@ -11,6 +11,8 @@ public class RoleQueryRequest {
 
     private String name;
 
+    private Long status;
+
     private String scopeType;
 
     private Long scopeId;

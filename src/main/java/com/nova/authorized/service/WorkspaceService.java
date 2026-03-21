@@ -2,7 +2,7 @@ package com.nova.authorized.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.nova.authorized.common.ApiPageParam;
-import com.nova.authorized.entity.dto.WorkspaceCreateRequest;
+import com.nova.authorized.entity.dto.workspace.WorkspaceCreateRequest;
 import com.nova.authorized.entity.dto.workspace.WorkspaceUpdateRequest;
 import com.nova.authorized.entity.dto.workspace.WorkspaceQueryRequest;
 import com.nova.authorized.entity.vo.WorkspaceVO;

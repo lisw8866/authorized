@@ -9,7 +9,7 @@ import com.nova.authorized.common.ApiPageParam;
 import com.nova.authorized.converter.WorkspaceConverter;
 import com.nova.authorized.dao.*;
 import com.nova.authorized.entity.po.*;
-import com.nova.authorized.entity.dto.WorkspaceCreateRequest;
+import com.nova.authorized.entity.dto.workspace.WorkspaceCreateRequest;
 import com.nova.authorized.entity.dto.workspace.WorkspaceQueryRequest;
 import com.nova.authorized.entity.dto.workspace.WorkspaceUpdateRequest;
 import com.nova.authorized.entity.vo.WorkspaceInviteVO;

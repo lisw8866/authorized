@@ -1,6 +1,6 @@
 package com.nova.authorized.converter;
 
-import com.nova.authorized.entity.dto.WorkspaceCreateRequest;
+import com.nova.authorized.entity.dto.workspace.WorkspaceCreateRequest;
 import com.nova.authorized.entity.po.Workspace;
 import com.nova.authorized.entity.vo.WorkspaceVO;
 import org.mapstruct.BeanMapping;
