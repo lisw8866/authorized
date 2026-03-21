@@ -12,7 +12,6 @@ import com.nova.authorized.entity.po.*;
 import com.nova.authorized.entity.dto.WorkspaceCreateRequest;
 import com.nova.authorized.entity.dto.workspace.WorkspaceQueryRequest;
 import com.nova.authorized.entity.dto.workspace.WorkspaceUpdateRequest;
-import com.nova.authorized.entity.vo.RoleVO;
 import com.nova.authorized.entity.vo.WorkspaceInviteVO;
 import com.nova.authorized.entity.vo.WorkspaceMemberVO;
 import com.nova.authorized.entity.vo.WorkspaceVO;
@@ -34,23 +33,17 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     private final WorkspaceDao workspaceDao;
     private final UserWorkspaceDao userWorkspaceDao;
     private final WorkspaceInviteDao workspaceInviteDao;
-    private final UserRoleDao userRoleDao;
-    private final RoleDao roleDao;
-    private final UserTenantDao userTenantDao;
+private final UserTenantDao userTenantDao;
 
     public WorkspaceServiceImpl(WorkspaceConverter workspaceConverter,
                                  WorkspaceDao workspaceDao,
                                  UserWorkspaceDao userWorkspaceDao,
                                  WorkspaceInviteDao workspaceInviteDao,
-                                 UserRoleDao userRoleDao,
-                                 RoleDao roleDao,
                                  UserTenantDao userTenantDao) {
         this.workspaceConverter = workspaceConverter;
         this.workspaceDao = workspaceDao;
         this.userWorkspaceDao = userWorkspaceDao;
         this.workspaceInviteDao = workspaceInviteDao;
-        this.userRoleDao = userRoleDao;
-        this.roleDao = roleDao;
         this.userTenantDao = userTenantDao;
     }
 
@@ -204,49 +197,6 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     public IPage<WorkspaceMemberVO> pageMemberList(Long tenantId, Long workspaceId, ApiPageParam apiPageParam) {
         Page<WorkspaceMemberVO> page = ApiPageAdapter.toPage(apiPageParam);
         return this.workspaceDao.pageListMemberDetail(tenantId, workspaceId, page);
-    }
-
-    @Override
-    public void bindMemberRole(Long tenantId, Long workspaceId, Long userId, Long roleId) {
-        Long memberCount = this.userWorkspaceDao.selectCount(new LambdaQueryWrapper<UserWorkspace>()
-                .eq(UserWorkspace::getTenantId, tenantId)
-                .eq(UserWorkspace::getUserId, userId)
-                .eq(UserWorkspace::getWorkspaceId, workspaceId));
-        if (memberCount == 0) {
-            throw new BusinessException(HttpStatus.BAD_REQUEST, "用户不是工作空间成员");
-        }
-        Long roleCount = this.userRoleDao.selectCount(new LambdaQueryWrapper<UserRole>()
-                .eq(UserRole::getTenantId, tenantId)
-                .eq(UserRole::getUserId, userId)
-                .eq(UserRole::getRoleId, roleId));
-        if (roleCount > 0) {
-            throw new BusinessException(HttpStatus.BAD_REQUEST, "角色绑定已存在");
-        }
-        UserRole userRole = new UserRole();
-        userRole.setTenantId(tenantId);
-        userRole.setUserId(userId);
-        userRole.setRoleId(roleId);
-        this.userRoleDao.insert(userRole);
-    }
-
-    @Override
-    public void unbindMemberRole(Long tenantId, Long workspaceId, Long userId, Long roleId) {
-        this.userRoleDao.delete(new LambdaQueryWrapper<UserRole>()
-                .eq(UserRole::getTenantId, tenantId)
-                .eq(UserRole::getUserId, userId)
-                .eq(UserRole::getRoleId, roleId));
-    }
-
-    @Override
-    public List<RoleVO> getMemberRoles(Long tenantId, Long workspaceId, Long userId) {
-        Long memberCount = this.userWorkspaceDao.selectCount(new LambdaQueryWrapper<UserWorkspace>()
-                .eq(UserWorkspace::getTenantId, tenantId)
-                .eq(UserWorkspace::getUserId, userId)
-                .eq(UserWorkspace::getWorkspaceId, workspaceId));
-        if (memberCount == 0) {
-            throw new BusinessException(HttpStatus.BAD_REQUEST, "用户不是工作空间成员");
-        }
-        return this.roleDao.listByUserId(tenantId, userId);
     }
 
     @Override

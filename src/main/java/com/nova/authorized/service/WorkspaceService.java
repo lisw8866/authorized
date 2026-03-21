@@ -8,7 +8,6 @@ import com.nova.authorized.entity.dto.workspace.WorkspaceQueryRequest;
 import com.nova.authorized.entity.vo.WorkspaceVO;
 import com.nova.authorized.entity.vo.WorkspaceMemberVO;
 import com.nova.authorized.entity.vo.WorkspaceInviteVO;
-import com.nova.authorized.entity.vo.RoleVO;
 import com.nova.authorized.enums.WorkspaceStatus;
 
 import java.util.List;
@@ -28,8 +27,5 @@ public interface WorkspaceService {
     void addMember(Long tenantId, Long workspaceId, List<Long> userIdList);
     void removeMember(Long tenantId, Long workspaceId, List<Long> userIdList);
     IPage<WorkspaceMemberVO> pageMemberList(Long tenantId, Long workspaceId, ApiPageParam apiPageParam);
-    void bindMemberRole(Long tenantId, Long workspaceId, Long userId, Long roleId);
-    void unbindMemberRole(Long tenantId, Long workspaceId, Long userId, Long roleId);
-    List<RoleVO> getMemberRoles(Long tenantId, Long workspaceId, Long userId);
     List<WorkspaceInviteVO> listInvites(Long tenantId, Long workspaceId);
 }

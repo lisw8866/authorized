@@ -460,28 +460,6 @@ Base URL: `http://{host}:8080`
 
 ---
 
-### POST /dept/{id}/member/{userId}/role — 绑定成员角色
-
-**权限**：`dept-member:role-bind`
-
-请求体：`Long` — 角色ID
-
----
-
-### PUT /dept/{id}/member/{userId}/role/unbind — 解绑成员角色
-
-**权限**：`dept-member:role-unbind`
-
-请求体：`Long` — 角色ID
-
----
-
-### GET /dept/{id}/member/{userId}/role — 查询成员角色
-
-**权限**：`dept-member:query`
-
----
-
 ## 5. 角色管理 `/role`
 
 **权限前缀**：`role:*`
@@ -761,22 +739,6 @@ Base URL: `http://{host}:8080`
 **权限**：`workspace-member:query`
 
 ---
-
-### POST /workspace/{id}/member/{userId}/role — 绑定成员角色
-
-**权限**：`workspace-member:role-bind`
-
-请求体：`Long` — 角色ID
-
-### PUT /workspace/{id}/member/{userId}/role/unbind — 解绑成员角色
-
-**权限**：`workspace-member:role-unbind`
-
-请求体：`Long` — 角色ID
-
-### GET /workspace/{id}/member/{userId}/role — 查询成员角色
-
-**权限**：`workspace-member:query`
 
 ### GET /workspace/{id}/invite — 查询邀请列表
 

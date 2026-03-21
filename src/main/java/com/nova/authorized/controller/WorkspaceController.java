@@ -6,7 +6,6 @@ import com.nova.authorized.common.ApiPageParam;
 import com.nova.authorized.entity.dto.WorkspaceCreateRequest;
 import com.nova.authorized.entity.dto.workspace.WorkspaceQueryRequest;
 import com.nova.authorized.entity.dto.workspace.WorkspaceUpdateRequest;
-import com.nova.authorized.entity.vo.RoleVO;
 import com.nova.authorized.entity.vo.WorkspaceInviteVO;
 import com.nova.authorized.entity.vo.WorkspaceMemberVO;
 import com.nova.authorized.entity.vo.WorkspaceVO;
@@ -141,31 +140,7 @@ public class WorkspaceController {
         return this.workspaceService.pageMemberList(principal.getTenantId(), id, apiPageParam);
     }
 
-    @Operation(summary = "绑定成员角色")
-    @PostMapping("/{id}/member/{userId}/role")
-    @PreAuthorize("@rbacService.hasPermission('workspace-member:role-bind')")
-    public void bindMemberRole(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
-                               @PathVariable Long userId, @RequestBody Long roleId) {
-        this.workspaceService.bindMemberRole(principal.getTenantId(), id, userId, roleId);
-    }
-
-    @Operation(summary = "解绑成员角色")
-    @PutMapping("/{id}/member/{userId}/role/unbind")
-    @PreAuthorize("@rbacService.hasPermission('workspace-member:role-unbind')")
-    public void unbindMemberRole(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
-                                 @PathVariable Long userId, @RequestBody Long roleId) {
-        this.workspaceService.unbindMemberRole(principal.getTenantId(), id, userId, roleId);
-    }
-
-    @Operation(summary = "查询成员角色")
-    @GetMapping("/{id}/member/{userId}/role")
-    @PreAuthorize("@rbacService.hasPermission('workspace-member:query')")
-    public List<RoleVO> getMemberRoles(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
-                                       @PathVariable Long userId) {
-        return this.workspaceService.getMemberRoles(principal.getTenantId(), id, userId);
-    }
-
-    @Operation(summary = "查询工作空间邀请列表")
+@Operation(summary = "查询工作空间邀请列表")
     @GetMapping("/{id}/invite")
     @PreAuthorize("@rbacService.hasPermission('workspace-member:query')")
     public List<WorkspaceInviteVO> listInvites(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id) {

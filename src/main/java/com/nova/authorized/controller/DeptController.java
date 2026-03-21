@@ -9,7 +9,6 @@ import com.nova.authorized.entity.dto.dept.DeptUpdateRequest;
 import com.nova.authorized.entity.dto.dept.DeptUserQueryRequest;
 import com.nova.authorized.entity.vo.DeptUserDetailVO;
 import com.nova.authorized.entity.vo.DeptVO;
-import com.nova.authorized.entity.vo.RoleVO;
 import com.nova.authorized.enums.DeptStatus;
 import com.nova.authorized.service.DeptService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -112,29 +111,5 @@ public class DeptController {
     public IPage<DeptUserDetailVO> pageMemberList(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
                                                    DeptUserQueryRequest request, ApiPageParam apiPageParam) {
         return this.deptService.pageMemberList(principal.getTenantId(), id, request, apiPageParam);
-    }
-
-    @Operation(summary = "绑定部门成员角色")
-    @PostMapping("/{id}/member/{userId}/role")
-    @PreAuthorize("@rbacService.hasPermission('dept-member:role-bind')")
-    public void bindMemberRole(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
-                               @PathVariable Long userId, @RequestBody Long roleId) {
-        this.deptService.bindMemberRole(principal.getTenantId(), id, userId, roleId);
-    }
-
-    @Operation(summary = "解绑部门成员角色")
-    @PutMapping("/{id}/member/{userId}/role/unbind")
-    @PreAuthorize("@rbacService.hasPermission('dept-member:role-unbind')")
-    public void unbindMemberRole(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
-                                 @PathVariable Long userId, @RequestBody Long roleId) {
-        this.deptService.unbindMemberRole(principal.getTenantId(), id, userId, roleId);
-    }
-
-    @Operation(summary = "查询部门成员角色")
-    @GetMapping("/{id}/member/{userId}/role")
-    @PreAuthorize("@rbacService.hasPermission('dept-member:query')")
-    public List<RoleVO> getMemberRoles(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
-                                       @PathVariable Long userId) {
-        return this.deptService.getMemberRoles(principal.getTenantId(), id, userId);
     }
 }

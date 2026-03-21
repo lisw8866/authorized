@@ -8,7 +8,6 @@ import com.nova.authorized.entity.dto.dept.DeptUpdateRequest;
 import com.nova.authorized.entity.dto.dept.DeptUserQueryRequest;
 import com.nova.authorized.entity.vo.DeptUserDetailVO;
 import com.nova.authorized.entity.vo.DeptVO;
-import com.nova.authorized.entity.vo.RoleVO;
 import com.nova.authorized.enums.DeptStatus;
 
 import java.util.List;
@@ -40,11 +39,5 @@ public interface DeptService {
     void removeMember(Long tenantId, Long deptId, List<Long> userIdList);
 
     IPage<DeptUserDetailVO> pageMemberList(Long tenantId, Long deptId, DeptUserQueryRequest request, ApiPageParam apiPageParam);
-
-    void bindMemberRole(Long tenantId, Long deptId, Long userId, Long roleId);
-
-    void unbindMemberRole(Long tenantId, Long deptId, Long userId, Long roleId);
-
-    List<RoleVO> getMemberRoles(Long tenantId, Long deptId, Long userId);
 
 }

@@ -8,19 +8,15 @@ import com.nova.authorized.common.ApiPageAdapter;
 import com.nova.authorized.common.ApiPageParam;
 import com.nova.authorized.converter.DeptConverter;
 import com.nova.authorized.dao.DeptDao;
-import com.nova.authorized.dao.RoleDao;
 import com.nova.authorized.dao.UserDeptDao;
-import com.nova.authorized.dao.UserRoleDao;
 import com.nova.authorized.entity.dto.dept.DeptCreateRequest;
 import com.nova.authorized.entity.dto.dept.DeptQueryRequest;
 import com.nova.authorized.entity.dto.dept.DeptUpdateRequest;
 import com.nova.authorized.entity.dto.dept.DeptUserQueryRequest;
 import com.nova.authorized.entity.po.Dept;
 import com.nova.authorized.entity.po.UserDept;
-import com.nova.authorized.entity.po.UserRole;
 import com.nova.authorized.entity.vo.DeptUserDetailVO;
 import com.nova.authorized.entity.vo.DeptVO;
-import com.nova.authorized.entity.vo.RoleVO;
 import com.nova.authorized.enums.DeptStatus;
 import com.nova.authorized.exception.BusinessException;
 import com.nova.authorized.service.DeptService;
@@ -35,16 +31,11 @@ public class DeptServiceImpl implements DeptService {
     private final DeptDao deptDao;
     private final DeptConverter deptConverter;
     private final UserDeptDao userDeptDao;
-    private final UserRoleDao userRoleDao;
-    private final RoleDao roleDao;
 
-    public DeptServiceImpl(DeptDao deptDao, DeptConverter deptConverter,
-                           UserDeptDao userDeptDao, UserRoleDao userRoleDao, RoleDao roleDao) {
+    public DeptServiceImpl(DeptDao deptDao, DeptConverter deptConverter, UserDeptDao userDeptDao) {
         this.deptDao = deptDao;
         this.deptConverter = deptConverter;
         this.userDeptDao = userDeptDao;
-        this.userRoleDao = userRoleDao;
-        this.roleDao = roleDao;
     }
 
     @Override
@@ -164,46 +155,5 @@ public class DeptServiceImpl implements DeptService {
         return this.deptDao.pageListMemberDetail(tenantId, deptId, request, page);
     }
 
-    @Override
-    public void bindMemberRole(Long tenantId, Long deptId, Long userId, Long roleId) {
-        Long memberCount = this.userDeptDao.selectCount(new LambdaQueryWrapper<UserDept>()
-                .eq(UserDept::getTenantId, tenantId)
-                .eq(UserDept::getDeptId, deptId)
-                .eq(UserDept::getUserId, userId));
-        if (memberCount == 0) {
-            throw new BusinessException(HttpStatus.BAD_REQUEST, "该用户不是此部门的成员");
-        }
-        Long roleCount = this.userRoleDao.selectCount(new LambdaQueryWrapper<UserRole>()
-                .eq(UserRole::getTenantId, tenantId)
-                .eq(UserRole::getUserId, userId)
-                .eq(UserRole::getRoleId, roleId));
-        if (roleCount > 0) {
-            throw new BusinessException(HttpStatus.BAD_REQUEST, "该用户已绑定此角色");
-        }
-        UserRole userRole = new UserRole();
-        userRole.setTenantId(tenantId);
-        userRole.setUserId(userId);
-        userRole.setRoleId(roleId);
-        this.userRoleDao.insert(userRole);
-    }
-
-    @Override
-    public void unbindMemberRole(Long tenantId, Long deptId, Long userId, Long roleId) {
-        this.userRoleDao.delete(new LambdaQueryWrapper<UserRole>()
-                .eq(UserRole::getTenantId, tenantId)
-                .eq(UserRole::getUserId, userId)
-                .eq(UserRole::getRoleId, roleId));
-    }
-
-    @Override
-    public List<RoleVO> getMemberRoles(Long tenantId, Long deptId, Long userId) {
-        Long memberCount = this.userDeptDao.selectCount(new LambdaQueryWrapper<UserDept>()
-                .eq(UserDept::getTenantId, tenantId)
-                .eq(UserDept::getDeptId, deptId)
-                .eq(UserDept::getUserId, userId));
-        if (memberCount == 0) {
-            throw new BusinessException(HttpStatus.BAD_REQUEST, "该用户不是此部门的成员");
-        }
-        return this.roleDao.listByUserId(tenantId, userId);
-    }
 }
+
