@@ -323,24 +323,24 @@ sys_user → sys_user_dept → sys_user_role → sys_role(DEPARTMENT类型)
 ### 部门管理接口 (`/dept`)
 | 方法 | 路径 | 描述 | 状态 | 优先级 |
 |------|------|------|------|--------|
-| POST | `/dept` | 创建部门 | ⬜ 未实现 | 🔴 高 |
-| PUT | `/dept/{id}` | 更新部门 | ⬜ 未实现 | 🔴 高 |
-| GET | `/dept` | 分页查询部门 | ⬜ 未实现 | 🔴 高 |
-| GET | `/dept/tree` | 树形查询部门 | ⬜ 未实现 | 🔴 高 |
-| GET | `/dept/{id}` | 部门详情 | ⬜ 未实现 | 🔴 高 |
-| GET | `/dept/exists/code` | 检查编码存在 | ⬜ 未实现 | 🟢 低 |
-| PUT | `/dept/{id}/enable` | 启用部门 | ⬜ 未实现 | 🔴 高 |
-| PUT | `/dept/{id}/disable` | 禁用部门 | ⬜ 未实现 | 🔴 高 |
+| POST | `/dept` | 创建部门 | ✅ 已实现 | 🔴 高 |
+| PUT | `/dept/{id}` | 更新部门 | ✅ 已实现 | 🔴 高 |
+| GET | `/dept` | 分页查询部门 | ✅ 已实现 | 🔴 高 |
+| GET | `/dept/tree` | 树形查询部门 | ✅ 已实现 | 🔴 高 |
+| GET | `/dept/{id}` | 部门详情 | ✅ 已实现 | 🔴 高 |
+| GET | `/dept/exists/code` | 检查编码存在 | ✅ 已实现 | 🟢 低 |
+| PUT | `/dept/{id}/enable` | 启用部门 | ✅ 已实现 | 🔴 高 |
+| PUT | `/dept/{id}/disable` | 禁用部门 | ✅ 已实现 | 🔴 高 |
 
 ### 部门成员管理接口 (`/dept/{id}/member`)
 | 方法 | 路径 | 描述 | 状态 | 优先级 |
 |------|------|------|------|--------|
-| POST | `/dept/{id}/member` | 添加部门成员 | ⬜ 未实现 | 🔴 高 |
-| PUT | `/dept/{id}/member/remove` | 移除部门成员 | ⬜ 未实现 | 🔴 高 |
-| GET | `/dept/{id}/member` | 查询部门成员 | ⬜ 未实现 | 🔴 高 |
-| POST | `/dept/{id}/member/{userId}/role` | 绑定成员角色 | ⬜ 未实现 | 🔴 高 |
-| PUT | `/dept/{id}/member/{userId}/role/unbind` | 解绑成员角色 | ⬜ 未实现 | 🔴 高 |
-| GET | `/dept/{id}/member/{userId}/role` | 查询成员角色 | ⬜ 未实现 | 🟡 中 |
+| POST | `/dept/{id}/member` | 添加部门成员 | ✅ 已实现 | 🔴 高 |
+| PUT | `/dept/{id}/member/remove` | 移除部门成员 | ✅ 已实现 | 🔴 高 |
+| GET | `/dept/{id}/member` | 查询部门成员 | ✅ 已实现 | 🔴 高 |
+| POST | `/dept/{id}/member/{userId}/role` | 绑定成员角色 | ✅ 已实现 | 🔴 高 |
+| PUT | `/dept/{id}/member/{userId}/role/unbind` | 解绑成员角色 | ✅ 已实现 | 🔴 高 |
+| GET | `/dept/{id}/member/{userId}/role` | 查询成员角色 | ✅ 已实现 | 🟡 中 |
 
 ### 用户维度部门查询
 | 方法 | 路径 | 描述 | 状态 | 优先级 |

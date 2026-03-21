@@ -160,7 +160,7 @@
   3. 生成新的 AccessToken 返回
   4. RefreshToken 保持不变，不采用 Rotation 策略（当前阶段简化实现；目标阶段引入 Redis 后可升级为 Rotation）
 - **返回信息**：新的 AccessToken
-- **状态**：待实现（依赖 Redis）
+- **状态**：已实现
 
 #### 3.2 登出
 - **API接口**：`POST /auth/logout`
@@ -168,7 +168,7 @@
 - **业务流程**：
   - 当前阶段：仅作客户端侧清理（清除本地存储的 Token）
   - 目标阶段：将 AccessToken 加入 Redis 黑名单，使 RefreshToken 失效
-- **状态**：待实现（依赖 Redis）
+- **状态**：已实现（客户端侧清理）
 
 #### 3.3 获取当前用户信息
 - **API接口**：`GET /auth/current`
@@ -192,7 +192,7 @@
   - 新密码必须符合密码策略
   - 新密码不可与最近 3 次历史密码重复
   - 修改成功后使当前 Token 失效（目标阶段）
-- **状态**：待实现
+- **状态**：已实现
 
 > 原 `user_manager.md` 中的路径 `PUT /internal/user/{id}/change-password` 改为本路径，任何人修改自己的密码不需要额外权限。
 
@@ -282,15 +282,15 @@
 
 | 方法 | 路径 | 描述 | 认证要求 | 状态 |
 |------|------|------|---------|------|
-| POST | `/auth/refresh-token` | 刷新Token | 有效RefreshToken | ⬜ 待实现（依赖 Redis） |
-| POST | `/auth/logout` | 登出 | 已认证 | ⬜ 待实现（依赖 Redis） |
+| POST | `/auth/refresh-token` | 刷新Token | 有效RefreshToken | ✅ 已实现 |
+| POST | `/auth/logout` | 登出 | 已认证 | ✅ 已实现（客户端侧清理） |
 | GET | `/auth/current` | 当前用户信息 | 已认证 | ✅ 已实现 |
 
 #### 密码管理
 
 | 方法 | 路径 | 描述 | 认证要求 | 状态 |
 |------|------|------|---------|------|
-| PUT | `/auth/change-password` | 修改密码 | 已认证 | ⬜ 待实现 |
+| PUT | `/auth/change-password` | 修改密码 | 已认证 | ✅ 已实现 |
 | POST | `/auth/forgot-password` | 发起密码重置 | 无 | ⬜ 待实现（依赖短信/邮件） |
 | POST | `/auth/reset-password` | 执行密码重置 | 无（需验证码） | ⬜ 待实现（依赖短信/邮件） |
 
@@ -327,12 +327,12 @@
 | 方法 | 路径 | 描述 | 状态 | 优先级 |
 |------|------|------|------|--------|
 | POST | `/auth/register` | 用户注册 | ⬜ 未实现 | 🔴 高 |
-| PUT | `/auth/change-password` | 修改密码 | ⬜ 未实现 | 🔴 高 |
+| PUT | `/auth/change-password` | 修改密码 | ✅ 已实现 | 🔴 高 |
 | POST | `/auth/forgot-password` | 发起密码重置 | ⬜ 未实现（依赖短信/邮件） | 🟡 中 |
 | POST | `/auth/reset-password` | 执行密码重置 | ⬜ 未实现（依赖短信/邮件） | 🟡 中 |
 | POST | `/auth/captcha/send` | 发送验证码 | ⬜ 未实现（依赖短信/邮件） | 🟡 中 |
-| POST | `/auth/refresh-token` | 刷新Token | ⬜ 未实现（依赖 Redis） | 🔵 依赖基础设施 |
-| POST | `/auth/logout` | 登出 | ⬜ 未实现（依赖 Redis） | 🔵 依赖基础设施 |
+| POST | `/auth/refresh-token` | 刷新Token | ✅ 已实现 | 🔵 依赖基础设施 |
+| POST | `/auth/logout` | 登出 | ✅ 已实现（客户端侧清理） | 🔵 依赖基础设施 |
 
 ### 待办事项
 

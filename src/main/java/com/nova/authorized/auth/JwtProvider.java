@@ -20,6 +20,10 @@ public class JwtProvider {
     public static final String ACCESS_TOKEN_SCOPE = "ACCESS";
     public static final String REFRESH_TOKEN_SCOPE = "REFRESH";
 
+    public static final long ACCESS_TOKEN_EXPIRE_SECONDS = 24 * 3600L;
+    public static final long REFRESH_TOKEN_EXPIRE_SECONDS = 7 * 24 * 3600L;
+    public static final long TEMP_TOKEN_EXPIRE_SECONDS = 5 * 60L;
+
     private final String SECRET = "levon_123456789012345678901234567890";
 
     private final SecretKey key;
@@ -40,7 +44,7 @@ public class JwtProvider {
                 .claim("username", username)
                 .claim("roles", roles)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + 24 * 3600 * 1000))
+                .setExpiration(new Date(System.currentTimeMillis() + ACCESS_TOKEN_EXPIRE_SECONDS * 1000))
                 .signWith(this.key, SignatureAlgorithm.HS256)
                 .compact();
     }
@@ -52,7 +56,7 @@ public class JwtProvider {
                 .claim("type", REFRESH_TOKEN_SCOPE)
                 .claim("tenantId", tenantId)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + 7 * 24 * 3600 * 1000))
+                .setExpiration(new Date(System.currentTimeMillis() + REFRESH_TOKEN_EXPIRE_SECONDS * 1000))
                 .signWith(this.key, SignatureAlgorithm.HS256)
                 .compact();
     }
@@ -64,7 +68,7 @@ public class JwtProvider {
                 .setClaims(claims)
                 .setSubject(userId.toString())
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + 5 * 60 * 1000))
+                .setExpiration(new Date(System.currentTimeMillis() + TEMP_TOKEN_EXPIRE_SECONDS * 1000))
                 .signWith(this.key, SignatureAlgorithm.HS256)
                 .compact();
     }
@@ -76,5 +80,9 @@ public class JwtProvider {
                 .build()
                 .parseClaimsJws(token)
                 .getBody();
+    }
+
+    public long getAccessTokenExpireSeconds() {
+        return ACCESS_TOKEN_EXPIRE_SECONDS;
     }
 }

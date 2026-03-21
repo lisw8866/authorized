@@ -600,7 +600,7 @@ CREATE TABLE sys_role_permission (
 | 方法 | 路径 | 描述 | 状态 | 优先级 |
 |------|------|------|------|--------|
 | POST | `/internal/permission` | 创建权限 | ✅ 已实现 | — |
-| PUT | `/internal/permission` | 更新权限 | ⚠️ 缺少路径变量 `{id}` | 🟡 中 |
+| PUT | `/internal/permission` | 更新权限 | ✅ 已修正 | 🟡 中 |
 | GET | `/internal/permission` | 分页查询权限 | ✅ 已实现 | — |
 | GET | `/internal/permission/list` | 列表查询权限 | ✅ 已实现 | — |
 | GET | `/internal/permission/exists/code` | 检查编码存在 | ✅ 已实现 | — |
@@ -612,7 +612,7 @@ CREATE TABLE sys_role_permission (
 | 方法 | 路径 | 描述 | 状态 | 优先级 |
 |------|------|------|------|--------|
 | POST | `/role` | 创建角色 | ✅ 已实现 | — |
-| PUT | `/role` | 更新角色 | ⚠️ 缺少路径变量 `{id}` | 🟡 中 |
+| PUT | `/role` | 更新角色 | ✅ 已修正 | 🟡 中 |
 | GET | `/role` | 分页查询角色 | ✅ 已实现 | — |
 | GET | `/role/list` | 列表查询角色 | ✅ 已实现 | — |
 | GET | `/role/exists/code` | 检查编码存在 | ✅ 已实现 | — |
@@ -620,7 +620,7 @@ CREATE TABLE sys_role_permission (
 | PUT | `/role/{roleId}/disable` | 禁用角色 | ✅ 已实现 | — |
 | GET | `/role/{roleId}/permission` | 查询角色权限 | ✅ 已实现 | — |
 | POST | `/role/{roleId}/permission` | 绑定权限 | ✅ 已实现 | — |
-| DELETE | `/role/{roleId}/permission` | 解绑权限 | ✅ 已实现 | — |
+| DELETE | `/role/{roleId}/permission` | 解绑权限 | ✅ 已修正 | — |
 
 ### 角色模板管理接口 (`/internal/role-template`)
 | 方法 | 路径 | 描述 | 状态 | 优先级 |

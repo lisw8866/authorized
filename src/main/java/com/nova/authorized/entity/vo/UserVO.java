@@ -23,7 +23,7 @@ public class UserVO implements Serializable {
     @Schema(description = "租户名称")
     private String tenantName;
 
-    @Schema(description = "租户名称")
+    @Schema(description = "租户类型")
     private Integer tenantType;
 
     @Schema(description = "租户状态")

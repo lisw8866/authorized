@@ -1,5 +1,6 @@
 package com.nova.authorized.service;
 
+import com.nova.authorized.auth.AuthCurrentResponse;
 import com.nova.authorized.auth.LoginResponse;
 import com.nova.authorized.entity.dto.user.ChangePasswordRequest;
 import com.nova.authorized.entity.po.User;
@@ -30,6 +31,8 @@ public interface AuthService {
     );
 
     List<String> loadRoles(Long tenantId, Long userId);
+
+    AuthCurrentResponse loadAuthCurrentInfo(Long tenantId, Long userId);
 
     void changePassword(Long tenantId, Long userId, ChangePasswordRequest request);
 

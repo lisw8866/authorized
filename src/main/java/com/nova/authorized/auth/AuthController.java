@@ -62,6 +62,7 @@ public class AuthController {
         response.setTenantName(vo.getTenantName());
         response.setUserId(vo.getId());
         response.setUsername(vo.getUsername());
+        response.setExpiresIn(jwtProvider.getAccessTokenExpireSeconds());
         return response;
     }
 
@@ -116,13 +117,14 @@ public class AuthController {
         response.setTenantName(vo.getTenantName());
         response.setUserId(vo.getId());
         response.setUsername(vo.getUsername());
+        response.setExpiresIn(jwtProvider.getAccessTokenExpireSeconds());
         return response;
     }
 
-    @Operation(summary = "获取当前用户信息")
+    @Operation(summary = "获取当前用户信息及权限")
     @GetMapping(value = "/current")
-    public TenantUserDetailVO getCurrentLoginUser(@AuthenticationPrincipal AuthUser principal) {
-        return this.authService.loadUserTenantDetailById(principal.getTenantId(), principal.getUserId());
+    public AuthCurrentResponse getCurrentLoginUser(@AuthenticationPrincipal AuthUser principal) {
+        return this.authService.loadAuthCurrentInfo(principal.getTenantId(), principal.getUserId());
     }
 
     @Operation(summary = "修改密码")

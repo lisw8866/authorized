@@ -400,25 +400,25 @@ sys_user → sys_user_workspace → sys_user_role → sys_role(PROJECT类型)
 ### 工作空间管理接口 (`/workspace`)
 | 方法 | 路径 | 描述 | 状态 | 优先级 |
 |------|------|------|------|--------|
-| POST | `/workspace` | 创建工作空间 | ⬜ 未实现 | 🟡 中 |
-| PUT | `/workspace/{id}` | 更新工作空间 | ⬜ 未实现 | 🟡 中 |
-| GET | `/workspace` | 分页查询工作空间 | ⬜ 未实现 | 🟡 中 |
-| GET | `/workspace/list` | 列表查询工作空间 | ⬜ 未实现 | 🟡 中 |
-| GET | `/workspace/{id}` | 工作空间详情 | ⬜ 未实现 | 🟡 中 |
-| GET | `/workspace/exists/code` | 检查编码存在 | ⬜ 未实现 | 🟢 低 |
-| PUT | `/workspace/{id}/enable` | 启用工作空间 | ⬜ 未实现 | 🟡 中 |
-| PUT | `/workspace/{id}/disable` | 禁用工作空间 | ⬜ 未实现 | 🟡 中 |
-| PUT | `/workspace/{id}/archive` | 归档工作空间 | ⬜ 未实现 | 🟡 中 |
+| POST | `/workspace` | 创建工作空间 | ✅ 已实现 | 🟡 中 |
+| PUT | `/workspace/{id}` | 更新工作空间 | ✅ 已实现 | 🟡 中 |
+| GET | `/workspace` | 分页查询工作空间 | ✅ 已实现 | 🟡 中 |
+| GET | `/workspace/list` | 列表查询工作空间 | ✅ 已实现 | 🟡 中 |
+| GET | `/workspace/{id}` | 工作空间详情 | ✅ 已实现 | 🟡 中 |
+| GET | `/workspace/exists/code` | 检查编码存在 | ✅ 已实现 | 🟢 低 |
+| PUT | `/workspace/{id}/enable` | 启用工作空间 | ✅ 已实现 | 🟡 中 |
+| PUT | `/workspace/{id}/disable` | 禁用工作空间 | ✅ 已实现 | 🟡 中 |
+| PUT | `/workspace/{id}/archive` | 归档工作空间 | ✅ 已实现 | 🟡 中 |
 
 ### 工作空间成员管理接口 (`/workspace/{id}/member`)
 | 方法 | 路径 | 描述 | 状态 | 优先级 |
 |------|------|------|------|--------|
-| POST | `/workspace/{id}/member` | 添加工作空间成员 | ⬜ 未实现 | 🟡 中 |
-| PUT | `/workspace/{id}/member/remove` | 移除工作空间成员 | ⬜ 未实现 | 🟡 中 |
-| GET | `/workspace/{id}/member` | 查询工作空间成员 | ⬜ 未实现 | 🟡 中 |
-| POST | `/workspace/{id}/member/{userId}/role` | 绑定成员角色 | ⬜ 未实现 | 🟡 中 |
-| PUT | `/workspace/{id}/member/{userId}/role/unbind` | 解绑成员角色 | ⬜ 未实现 | 🟡 中 |
-| GET | `/workspace/{id}/member/{userId}/role` | 查询成员角色 | ⬜ 未实现 | 🟢 低 |
+| POST | `/workspace/{id}/member` | 添加工作空间成员 | ✅ 已实现 | 🟡 中 |
+| PUT | `/workspace/{id}/member/remove` | 移除工作空间成员 | ✅ 已实现 | 🟡 中 |
+| GET | `/workspace/{id}/member` | 查询工作空间成员 | ✅ 已实现 | 🟡 中 |
+| POST | `/workspace/{id}/member/{userId}/role` | 绑定成员角色 | ✅ 已实现 | 🟡 中 |
+| PUT | `/workspace/{id}/member/{userId}/role/unbind` | 解绑成员角色 | ✅ 已实现 | 🟡 中 |
+| GET | `/workspace/{id}/member/{userId}/role` | 查询成员角色 | ✅ 已实现 | 🟢 低 |
 
 ### 用户维度工作空间查询
 | 方法 | 路径 | 描述 | 状态 | 优先级 |

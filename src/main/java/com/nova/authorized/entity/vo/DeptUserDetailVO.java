@@ -44,10 +44,10 @@ public class DeptUserDetailVO implements Serializable {
     @Schema(description = "部门ID")
     private Long deptId;
 
-    @Schema(description = "部门ID")
+    @Schema(description = "部门编码")
     private String deptCode;
 
-    @Schema(description = "部门ID")
+    @Schema(description = "部门名称")
     private String deptName;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")

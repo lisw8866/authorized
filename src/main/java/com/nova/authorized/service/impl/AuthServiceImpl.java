@@ -2,6 +2,7 @@ package com.nova.authorized.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.nova.authorized.auth.AuthCurrentResponse;
 import com.nova.authorized.auth.JwtProvider;
 import com.nova.authorized.auth.LoginResponse;
 import com.nova.authorized.dao.PermissionDao;
@@ -81,6 +82,33 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    public AuthCurrentResponse loadAuthCurrentInfo(Long tenantId, Long userId) {
+        TenantUserDetailVO vo = this.userTenantDao.getDetailById(tenantId, userId);
+        if (vo == null) {
+            return null;
+        }
+        List<String> roles = this.loadRoles(tenantId, userId);
+        List<String> permissions = this.loadAuthorize(tenantId, userId);
+        // loadAuthorize 返回的是 roles + AUTHORIZE_xxx，需要过滤出纯权限编码
+        List<String> permissionCodes = permissions.stream()
+                .filter(p -> p.startsWith("AUTHORIZE_"))
+                .toList();
+
+        AuthCurrentResponse response = new AuthCurrentResponse();
+        response.setUserId(vo.getId());
+        response.setTenantId(vo.getTenantId());
+        response.setTenantName(vo.getTenantName());
+        response.setTenantType(vo.getTenantType());
+        response.setUsername(vo.getUsername());
+        response.setEmail(vo.getEmail());
+        response.setPhone(vo.getPhone());
+        response.setUserTenantStatus(vo.getUserTenantStatus());
+        response.setRoles(roles);
+        response.setPermissions(permissionCodes);
+        return response;
+    }
+
+    @Override
     public List<String> loadRoles(Long tenantId, Long userId) {
         List<RoleVO> roles = this.roleDao.listByUserId(tenantId, userId);
         return roles.stream()
@@ -148,6 +176,7 @@ public class AuthServiceImpl implements AuthService {
         response.setTenantName(vo.getTenantName());
         response.setUserId(vo.getId());
         response.setUsername(vo.getUsername());
+        response.setExpiresIn(this.jwtProvider.getAccessTokenExpireSeconds());
         return response;
     }
 

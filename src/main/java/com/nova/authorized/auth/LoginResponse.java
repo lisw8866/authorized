@@ -17,4 +17,7 @@ public class LoginResponse {
     private Long userId;
     @Schema(description = "租户内用户名")
     private String username;
+
+    @Schema(description = "访问令牌有效期（秒）")
+    private Long expiresIn;
 }

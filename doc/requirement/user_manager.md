@@ -562,19 +562,19 @@ graph TD
 | POST | `/auth/login-temp` | 临时登录（双阶段） | ✅ 已实现 | — |
 | POST | `/auth/select-tenant` | 选择租户 | ✅ 已实现 | — |
 | POST | `/auth/login` | 直接登录 | ✅ 已实现 | — |
-| POST | `/auth/refresh-token` | 刷新Token | ⬜ 未实现（依赖 Redis） | 🔵 依赖基础设施 |
-| POST | `/auth/logout` | 登出 | ⬜ 未实现（依赖 Redis） | 🔵 依赖基础设施 |
+| POST | `/auth/refresh-token` | 刷新Token | ✅ 已实现 | 🔵 依赖基础设施 |
+| POST | `/auth/logout` | 登出 | ✅ 已实现（客户端侧清理） | 🔵 依赖基础设施 |
 | GET | `/auth/current` | 当前用户信息 | ✅ 已实现 | — |
 
 ### 平台用户管理接口 (`/internal/user`)
 | 方法 | 路径 | 描述 | 状态 | 优先级 |
 |------|------|------|------|--------|
 | POST | `/internal/user` | 创建平台用户 | ✅ 已实现 | — |
-| PUT | `/internal/user/{id}` | 更新平台用户 | ⚠️ 路径不匹配，实际为 `PUT /internal/user`（无路径变量） | 🟡 中 |
+| PUT | `/internal/user/{id}` | 更新平台用户 | ✅ 已实现 | 🟡 中 |
 | GET | `/internal/user` | 分页查询用户 | ✅ 已实现 | — |
 | GET | `/internal/user/detail/{id}` | 用户详情 | ✅ 已实现 | — |
 | GET | `/internal/user/exists/email` | 检查邮箱存在 | ✅ 已实现 | — |
-| GET | `/internal/user/exists/phone` | 检查手机号存在 | ⬜ 未实现 | 🔴 高 |
+| GET | `/internal/user/exists/phone` | 检查手机号存在 | ✅ 已实现 | 🔴 高 |
 | PUT | `/internal/user/{id}/enable` | 启用用户 | ✅ 已实现 | — |
 | PUT | `/internal/user/{id}/disable` | 禁用用户 | ✅ 已实现 | — |
 | PUT | `/internal/user/{id}/change-password` | 修改密码 | ⬜ 未实现 | 🔴 高 |
@@ -582,17 +582,17 @@ graph TD
 ### 成员管理接口 (`/member`)
 | 方法 | 路径 | 描述 | 状态 | 优先级 |
 |------|------|------|------|--------|
-| POST | `/member` | 添加成员到本租户 | ⬜ 未实现 | 🔴 高 |
-| GET | `/member` | 分页查询本租户成员 | ⚠️ 路径需从 `/tenant-user` 改为 `/member` | 🟡 中 |
-| GET | `/member/exists/username` | 检查用户名存在 | ⬜ 未实现 | 🔴 高 |
-| GET | `/member/{userId}` | 成员详情 | ⚠️ 路径需从 `/tenant-user/.../detail` 改为 `/member/{userId}` | 🟡 中 |
-| PUT | `/member/{userId}` | 更新成员信息 | ⚠️ 路径需从 `/tenant-user/.../update` 改为 `/member/{userId}` | 🟡 中 |
-| PUT | `/member/{userId}/enable` | 启用/解锁成员 | ⚠️ 路径需从 `/tenant-user/.../enable` 改为 `/member/{userId}/enable` | 🟡 中 |
-| PUT | `/member/{userId}/disable` | 禁用成员 | ⚠️ 路径需从 `/tenant-user/.../disable` 改为 `/member/{userId}/disable` | 🟡 中 |
-| PUT | `/member/{userId}/unlock` | 解锁成员 | ⬜ 未实现 | 🟡 中 |
-| GET | `/member/{userId}/role` | 查询成员角色 | ⚠️ 路径需从 `/tenant-user/.../role` 改为 `/member/{userId}/role` | 🟡 中 |
-| POST | `/member/{userId}/role` | 绑定成员角色 | ⚠️ 路径需从 `/tenant-user/.../role` 改为 `/member/{userId}/role` | 🟡 中 |
-| PUT | `/member/{userId}/role/unbind` | 解绑成员角色 | ⬜ 未实现 | 🟡 中 |
+| POST | `/member` | 添加成员到本租户 | ✅ 已实现 | 🔴 高 |
+| GET | `/member` | 分页查询本租户成员 | ✅ 已实现 | 🟡 中 |
+| GET | `/member/exists/username` | 检查用户名存在 | ✅ 已实现 | 🔴 高 |
+| GET | `/member/{userId}` | 成员详情 | ✅ 已实现 | 🟡 中 |
+| PUT | `/member/{userId}` | 更新成员信息 | ✅ 已实现 | 🟡 中 |
+| PUT | `/member/{userId}/enable` | 启用/解锁成员 | ✅ 已实现 | 🟡 中 |
+| PUT | `/member/{userId}/disable` | 禁用成员 | ✅ 已实现 | 🟡 中 |
+| PUT | `/member/{userId}/unlock` | 解锁成员 | ✅ 已实现 | 🟡 中 |
+| GET | `/member/{userId}/role` | 查询成员角色 | ✅ 已实现 | 🟡 中 |
+| POST | `/member/{userId}/role` | 绑定成员角色 | ✅ 已实现 | 🟡 中 |
+| PUT | `/member/{userId}/role/unbind` | 解绑成员角色 | ✅ 已实现 | 🟡 中 |
 
 ### 需修正的已实现接口
 > 以下接口已实现但路径与本文档设计不一致：
