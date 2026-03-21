@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nova.authorized.dao.UserDao">
+
+    <sql id="BaseList">
+        SELECT u.id AS id,
+               u.email AS email,
+               u.phone AS phone,
+               u.status AS status,
+               u.created_at AS created_at,
+               u.updated_at AS updated_at,
+               ut.username AS username,
+               ut.status AS user_tenant_status,
+               t.name AS tenant_name,
+               t.id AS tenant_id,
+               t.type AS tenant_type,
+               t.status AS tenant_status
+        FROM sys_user AS u
+        LEFT JOIN sys_user_tenant AS ut ON u.id = ut.user_id
+        LEFT JOIN sys_tenant AS t ON ut.tenant_id = t.id
+    </sql>
+
+    <sql id="BaseWhere">
+        <where>
+            AND t.type = 1
+            <if test="params != null">
+                <if test="params.userId != null">
+                    AND u.id = #{params.userId}
+                </if>
+                <if test="params.email != null and params.email != ''">
+                    AND u.email LIKE CONCAT('%', #{params.email}, '%')
+                </if>
+                <if test="params.phone != null and params.phone != ''">
+                    AND u.phone LIKE CONCAT('%', #{params.phone}, '%')
+                </if>
+                <if test="params.status != null">
+                    AND u.status = #{params.status}
+                </if>
+            </if>
+        </where>
+    </sql>
+
+    <select id="pageList" resultType="com.nova.authorized.entity.vo.UserVO">
+        <include refid="BaseList" />
+        <include refid="BaseWhere" />
+    </select>
+
+    <select id="list" resultType="com.nova.authorized.entity.vo.UserVO">
+        <include refid="BaseList" />
+        <include refid="BaseWhere" />
+    </select>
+
+    <select id="getDetailById" resultType="com.nova.authorized.entity.vo.UserVO">
+        <include refid="BaseList" />
+        WHERE t.id = #{tenantId} AND u.id = #{userId}
+    </select>
+</mapper>

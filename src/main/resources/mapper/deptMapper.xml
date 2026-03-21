@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nova.authorized.dao.DeptDao">
+
+    <sql id="BaseList">
+        SELECT DISTINCT
+            d.*
+        FROM sys_dept AS d
+    </sql>
+    <sql id="BaseWhere">
+        <where>
+            <if test="params != null">
+                <if test="params.tenantId != null">
+                    AND d.tenant_id = #{params.tenantId}
+                </if>
+                <if test="params.code != null and params.code != ''">
+                    AND d.code = #{params.code}
+                </if>
+                <if test="params.name != null and params.name != ''">
+                    AND d.name = #{params.name}
+                </if>
+            </if>
+        </where>
+    </sql>
+
+    <select id="list" resultType="com.nova.authorized.entity.vo.DeptVO">
+        <include refid="BaseList" />
+        <include refid="BaseWhere" />
+    </select>
+
+    <!--  部门用户  -->
+    <sql id="BasePageListUser">
+        SELECT
+            u.id AS id,
+            u.email AS email,
+            u.phone AS phone,
+            u.status AS status,
+            u.created_at AS created_at,
+            u.updated_at AS updated_at,
+            ut.username AS username,
+            ut.status AS user_tenant_status,
+            t.name AS tenant_name,
+            t.id AS tenant_id,
+            t.type AS tenant_type,
+            t.status AS tenant_status,
+            d.id AS dept_id,
+            d.code AS dept_code,
+            d.name AS dept_name
+        FROM
+            sys_user AS u
+        LEFT JOIN sys_user_tenant AS ut ON u.id = ut.user_id
+        LEFT JOIN sys_tenant AS t ON ut.tenant_id = t.id
+        LEFT JOIN sys_user_dept AS ud ON u.id = ud.user_id
+        LEFT JOIN sys_dept AS d ON d.id = ud.dept_id
+    </sql>
+    <sql id="BasePageListUserWhere">
+        <where>
+            <if test="params != null">
+                <if test="params.tenantId != null">
+                    AND t.id = #{params.tenantId}
+                    AND ut.tenant_id = #{params.tenantId}
+                    AND ud.tenant_id = #{params.tenantId}
+                    AND d.tenant_id = #{params.tenantId}
+                </if>
+                <if test="params.deptId != null">
+                    AND d.id = #{params.deptId}
+                </if>
+                <if test="params.notSetDept != null and params.notSetDept == true">
+                    AND NOT EXISTS (
+                        SELECT 1 FROM sys_user_dept ud2 WHERE ud2.user_id = u.id
+                    )
+                </if>
+            </if>
+        </where>
+    </sql>
+
+    <select id="pageListUserDetail" resultType="com.nova.authorized.entity.vo.DeptUserDetailVO">
+        <include refid="BasePageListUser" />
+        <include refid="BasePageListUserWhere" />
+    </select>
+
+    <select id="pageList" resultType="com.nova.authorized.entity.vo.DeptVO">
+        <include refid="BaseList" />
+        <include refid="BaseWhere" />
+        ORDER BY d.sort_order ASC
+    </select>
+
+    <!-- 部门成员分页查询（按部门过滤） -->
+    <select id="pageListMemberDetail" resultType="com.nova.authorized.entity.vo.DeptUserDetailVO">
+        <include refid="BasePageListUser" />
+        <where>
+            AND ud.tenant_id = #{tenantId}
+            AND d.tenant_id = #{tenantId}
+            AND ud.dept_id = #{deptId}
+            <if test="params != null">
+                <if test="params.username != null and params.username != ''">
+                    AND ut.username LIKE CONCAT('%', #{params.username}, '%')
+                </if>
+            </if>
+        </where>
+    </select>
+
+</mapper>
+
