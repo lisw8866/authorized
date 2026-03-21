@@ -72,6 +72,14 @@ public class UserServiceImpl implements UserService {
     }
 
 
+    @Override
+    public Long register(UserCreateRequest request) {
+        User user = this.userConverter.toUser(request);
+        user.setPassword(this.passwordEncoder.encode(request.getPassword()));
+        user.setStatus(UserStatus.ACTIVE.getCode());
+        this.userDao.insert(user);
+        return user.getId();
+    }
 
     @Override
     public Long create(Long tenantId, UserCreateRequest request) {

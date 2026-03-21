@@ -13,6 +13,8 @@ public class PermissionQueryRequest {
 
     private List<Long> roleIds;
 
+    private Long status;
+
     private String scopeType;
 
     private String notScopeType;

@@ -10,6 +10,8 @@ import jakarta.validation.constraints.NotNull;
 
 public interface UserService {
 
+    Long register( UserCreateRequest request);
+
     Long create(
             @NotNull(message = "Tenant ID can not be null") Long tenantId,
             UserCreateRequest request

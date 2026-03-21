@@ -57,7 +57,7 @@ public class RegisterServiceImpl implements RegisterService {
         userCreateRequest.setPhone(request.getPhone());
         userCreateRequest.setEmail(request.getEmail());
         // 调用创建用户方法
-        Long userId = this.userService.create(tenantId, userCreateRequest);
+        Long userId = this.userService.register(userCreateRequest);
         // 用户租户关联
         UserTenantCreateRequest userTenantCreateRequest = new UserTenantCreateRequest();
         userTenantCreateRequest.setUsername(request.getUsername());

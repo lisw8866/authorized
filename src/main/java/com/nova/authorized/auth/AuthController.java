@@ -1,6 +1,7 @@
 package com.nova.authorized.auth;
 
 import com.nova.authorized.entity.vo.TenantUserDetailVO;
+import com.nova.authorized.exception.BusinessException;
 import com.nova.authorized.service.AuthService;
 import com.nova.authorized.entity.dto.user.ChangePasswordRequest;
 import com.nova.authorized.entity.dto.user.UserRegisterRequest;
@@ -109,7 +110,7 @@ public class AuthController {
         String token = header.substring(7);
         Claims claims = this.jwtProvider.parseToken(token);
         if (!"TEMP".equals(claims.get("type"))) {
-            throw new com.nova.authorized.exception.BusinessException(5014, "临时Token无效或已过期");
+            throw new BusinessException(5014, "临时Token无效或已过期");
         }
         Long userId = Long.valueOf(claims.getSubject());
         Long tenantId = request.getTenantId();
