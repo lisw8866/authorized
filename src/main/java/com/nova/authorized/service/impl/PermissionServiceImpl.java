@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.nova.authorized.auth.AuthHolder;
 import com.nova.authorized.common.ApiPageAdapter;
 import com.nova.authorized.common.ApiPageParam;
 import com.nova.authorized.converter.PermissionConverter;
@@ -93,39 +92,28 @@ public class PermissionServiceImpl implements PermissionService {
 
 
     @Override
-    public IPage<PermissionVO> pageList(PermissionQueryRequest request, ApiPageParam apiPageParam) {
-        // 非平台级超管用户 只能查 特定权限 / 并不能查 (PLATFORM) 级别权限
+    public IPage<PermissionVO> pageList(Long tenantId, PermissionQueryRequest request, ApiPageParam apiPageParam) {
         Page<Permission> page = ApiPageAdapter.toPage(apiPageParam);
-        return this.permissionDao.pageList(AuthHolder.getLoginUser().getTenantId(), request, page);
+        return this.permissionDao.pageList(tenantId, request, page);
     }
 
     @Override
-    public List<PermissionVO> list(PermissionQueryRequest request) {
-        // 非平台级超管用户 只能查 特定权限 / 并不能查 (PLATFORM) 级别权限
-        return this.permissionDao.list(AuthHolder.getLoginUser().getTenantId(), request);
+    public List<PermissionVO> list(Long tenantId, PermissionQueryRequest request) {
+        return this.permissionDao.list(tenantId, request);
     }
 
 
     @Override
-    public List<PermissionVO> findPermissionByRoleId(Long roleId) {
-
+    public List<PermissionVO> findPermissionByRoleId(Long tenantId, Long roleId) {
         RoleVO vo = this.roleService.getRoleById(roleId);
-        // 验证此角色是否为空
         if (vo == null) {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "This role does not exist");
-        }
-        // 非平台级超管用户 需要验证
-        if (AuthHolder.getLoginUser().getTenantId() != 0L) {
-            // 此角色是否属于此租户
-            if  (!Objects.equals(vo.getTenantId(), AuthHolder.getLoginUser().getTenantId())) {
-                throw new BusinessException(HttpStatus.FORBIDDEN, "This role does not belong to the current tenant");
-            }
         }
         PermissionQueryRequest request = new PermissionQueryRequest();
         if (!vo.getTenantType().equals(TenantType.PLATFORM.getCode())) {
             request.setNotScopeType(PermissionScope.PLATFORM.getCode());
         }
-        return this.permissionDao.list(AuthHolder.getLoginUser().getTenantId(), request);
+        return this.permissionDao.list(tenantId, request);
     }
 
 

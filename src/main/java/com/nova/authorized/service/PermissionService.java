@@ -22,12 +22,13 @@ public interface PermissionService {
 
     boolean checkCodeExists(@NotNull(message = "Permission code can not be null") String code);
 
-    IPage<PermissionVO> pageList(PermissionQueryRequest request, ApiPageParam apiPageParam);
+    IPage<PermissionVO> pageList(Long tenantId, PermissionQueryRequest request, ApiPageParam apiPageParam);
 
-    List<PermissionVO> list(PermissionQueryRequest request);
+    List<PermissionVO> list(Long tenantId, PermissionQueryRequest request);
 
 
     List<PermissionVO> findPermissionByRoleId(
+            @NotNull(message = "Tenant ID can not be null") Long tenantId,
             @NotNull(message = "Role ID can not be null") Long roleId
     );
 

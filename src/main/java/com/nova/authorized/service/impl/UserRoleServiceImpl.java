@@ -2,7 +2,6 @@ package com.nova.authorized.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.google.common.collect.Lists;
-import com.nova.authorized.auth.AuthHolder;
 import com.nova.authorized.dao.UserRoleDao;
 import com.nova.authorized.entity.po.UserRole;
 import com.nova.authorized.entity.vo.RoleVO;
@@ -37,18 +36,6 @@ public class UserRoleServiceImpl implements UserRoleService {
 
     @Override
     public List<UserRole> list(Long tenantId, Long userId) {
-        // 非平台级别超管用户 需要验证用户是否属于当前租户
-        if (AuthHolder.getLoginUser() != null && AuthHolder.getLoginUser().getTenantId() != 0L) {
-            // 不能查其他租户的用户绑定角色
-            if (!AuthHolder.getLoginUser().getTenantId().equals(tenantId)) {
-                throw new BusinessException(HttpStatus.FORBIDDEN, "Invalid tenant ID");
-            }
-            // 校验是否属于该租户 和 判空
-            TenantUserDetailVO vo = this.userTenantService.getDetailById(tenantId, userId);
-            if (vo == null) {
-                throw new BusinessException(HttpStatus.FORBIDDEN, "This user does not exist or does not belong to the tenant");
-            }
-        }
         return this.userRoleDao.findByUser(tenantId, userId);
     }
 
@@ -73,12 +60,6 @@ public class UserRoleServiceImpl implements UserRoleService {
 
     @Override
     public void delete(Long tenantId, Long userId, List<Long> roleIds) {
-        if (AuthHolder.isLoggedIn() && !AuthHolder.isPlatformAdmin()) {
-            // 非平台超管用户 不能 操作其他租户数据
-            if (!tenantId.equals(AuthHolder.getLoginUser().getTenantId())) {
-                throw new BusinessException(HttpStatus.FORBIDDEN, "Invalid tenant id");
-            }
-        }
         for (Long roleId : roleIds) {
             validate(tenantId, userId, roleId);
         }

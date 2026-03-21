@@ -3,7 +3,6 @@ package com.nova.authorized.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.nova.authorized.auth.AuthHolder;
 import com.nova.authorized.common.ApiPageAdapter;
 import com.nova.authorized.common.ApiPageParam;
 import com.nova.authorized.converter.UserTenantConverter;
@@ -35,9 +34,6 @@ public class UserTenantServiceImpl implements UserTenantService {
 
     @Override
     public IPage<TenantUserDetailVO> pageDetailList(UserTenantQueryRequest request, ApiPageParam apiPageParam) {
-        if (AuthHolder.isLoggedIn() && !AuthHolder.isPlatformAdmin()) {
-            request.setTenantId(AuthHolder.getLoginUser().getTenantId());
-        }
         return this.userTenantDao.pageDetailList(request, ApiPageAdapter.toPage(apiPageParam));
     }
 
@@ -55,11 +51,6 @@ public class UserTenantServiceImpl implements UserTenantService {
 
     @Override
     public TenantUserDetailVO getDetailById(Long tenantId, Long userId) {
-        if (AuthHolder.isLoggedIn() && !AuthHolder.isPlatformAdmin()) {
-            if (!tenantId.equals(AuthHolder.getLoginUser().getTenantId())) {
-                throw new BusinessException(HttpStatus.FORBIDDEN, "Requires platform super administrator privileges");
-            }
-        }
         return this.userTenantDao.getDetailById(tenantId, userId);
     }
 
@@ -76,11 +67,6 @@ public class UserTenantServiceImpl implements UserTenantService {
 
     @Override
     public void update(Long tenantId, Long userId, UserTenantUpdateRequest request) {
-        if (AuthHolder.isLoggedIn() && !AuthHolder.isPlatformAdmin()) {
-            if (!tenantId.equals(AuthHolder.getLoginUser().getTenantId())) {
-                throw new BusinessException(HttpStatus.FORBIDDEN, "Requires platform super administrator privileges");
-            }
-        }
         QueryWrapper<UserTenant> wrapper = new QueryWrapper<UserTenant>()
                 .eq("tenant_id", tenantId).eq("user_id", userId);
         UserTenant userTenant = this.userTenantConverter.toUserTenant(request);
@@ -89,11 +75,6 @@ public class UserTenantServiceImpl implements UserTenantService {
 
     @Override
     public void changeStatus(Long tenantId, Long userId, UserTenantStatus status) {
-        if (AuthHolder.isLoggedIn() && !AuthHolder.isPlatformAdmin()) {
-            if (!tenantId.equals(AuthHolder.getLoginUser().getTenantId())) {
-                throw new BusinessException(HttpStatus.FORBIDDEN, "Requires platform super administrator privileges");
-            }
-        }
         QueryWrapper<UserTenant> wrapper = new QueryWrapper<UserTenant>().eq("user_id", userId).eq("tenant_id", tenantId);
         UserTenant userTenant = this.userTenantDao.selectOne(wrapper);
         if (null == userTenant) {

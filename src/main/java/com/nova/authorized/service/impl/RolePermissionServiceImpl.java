@@ -2,7 +2,6 @@ package com.nova.authorized.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.google.common.collect.Lists;
-import com.nova.authorized.auth.AuthHolder;
 import com.nova.authorized.dao.RolePermissionDao;
 import com.nova.authorized.entity.dto.permission.PermissionQueryRequest;
 import com.nova.authorized.entity.po.RolePermission;
@@ -134,16 +133,8 @@ public class RolePermissionServiceImpl implements RolePermissionService {
         if (vo == null) {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "This role does not exist");
         }
-        // 验证此角色是否属于此租户
-        if (AuthHolder.isLoggedIn() && !AuthHolder.isPlatformAdmin()) {
-            if (!Objects.equals(vo.getTenantId(), AuthHolder.getLoginUser().getTenantId())) {
-                throw new BusinessException(HttpStatus.FORBIDDEN, "This role does not belong to the current tenant");
-            }
-        }
-
         QueryWrapper<RolePermission> wrapper = new QueryWrapper<RolePermission>().eq("role_id", roleId);
-        List<RolePermission> rolePermissions = this.rolePermissionDao.selectList(wrapper);
-        return rolePermissions.stream().map(RolePermission::getPermissionId).collect(Collectors.toList());
+        return this.rolePermissionDao.selectList(wrapper).stream().map(RolePermission::getPermissionId).collect(Collectors.toList());
 
     }
 
@@ -152,7 +143,7 @@ public class RolePermissionServiceImpl implements RolePermissionService {
     public void bindAllPermissionByScope(Long tenantId, Long roleId, PermissionScope scope) {
         PermissionQueryRequest request = new PermissionQueryRequest();
         request.setScopeType(scope.getCode());
-        List<Long> permissionIds = this.permissionService.list(request).stream().map(PermissionVO::getId).toList();
+        List<Long> permissionIds = this.permissionService.list(0L, request).stream().map(PermissionVO::getId).toList();
         if (!permissionIds.isEmpty()) {
             create(tenantId, roleId, permissionIds);
         }

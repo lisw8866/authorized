@@ -52,14 +52,16 @@ public class RoleController {
     @Operation(summary = "分页查询角色")
     @GetMapping
     @PreAuthorize("@rbacService.hasPermission('role:query')")
-    public IPage<RoleVO> pageList(RoleQueryRequest request, ApiPageParam apiPageParam) {
+    public IPage<RoleVO> pageList(@AuthenticationPrincipal AuthUser principal, RoleQueryRequest request, ApiPageParam apiPageParam) {
+        request.setTenantId(principal.getTenantId());
         return this.roleService.pageList(request, apiPageParam);
     }
 
     @Operation(summary = "查询角色列表")
     @GetMapping(value = "/list")
     @PreAuthorize("@rbacService.hasPermission('role:query')")
-    public List<RoleVO> list(RoleQueryRequest request) {
+    public List<RoleVO> list(@AuthenticationPrincipal AuthUser principal, RoleQueryRequest request) {
+        request.setTenantId(principal.getTenantId());
         return this.roleService.list(request);
     }
 

@@ -61,15 +61,15 @@ public class PermissionController {
     @Operation(summary = "分页查询权限")
     @GetMapping
     @PreAuthorize("@rbacService.hasPermission('permission:query')")
-    public IPage<PermissionVO> pageList(PermissionQueryRequest request, ApiPageParam apiPageParam) {
-        return this.permissionService.pageList(request, apiPageParam);
+    public IPage<PermissionVO> pageList(@AuthenticationPrincipal AuthUser principal, PermissionQueryRequest request, ApiPageParam apiPageParam) {
+        return this.permissionService.pageList(principal.getTenantId(), request, apiPageParam);
     }
 
     @Operation(summary = "查询权限列表")
     @GetMapping(value = "/list")
     @PreAuthorize("@rbacService.hasPermission('permission:query')")
-    public List<PermissionVO> list(PermissionQueryRequest request) {
-        return this.permissionService.list(request);
+    public List<PermissionVO> list(@AuthenticationPrincipal AuthUser principal, PermissionQueryRequest request) {
+        return this.permissionService.list(principal.getTenantId(), request);
     }
 
     @Operation(summary = "检查权限编码是否存在")
@@ -82,8 +82,8 @@ public class PermissionController {
     @Operation(summary = "查询角色权限列表")
     @GetMapping(value = "/role/{roleId}/list")
     @PreAuthorize("@rbacService.hasPermission('permission:query')")
-    public List<PermissionVO> list(@PathVariable(name = "roleId") Long roleId) {
-        return this.permissionService.findPermissionByRoleId(roleId);
+    public List<PermissionVO> list(@AuthenticationPrincipal AuthUser principal, @PathVariable(name = "roleId") Long roleId) {
+        return this.permissionService.findPermissionByRoleId(principal.getTenantId(), roleId);
     }
 
 }

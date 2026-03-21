@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.nova.authorized.auth.AuthHolder;
 import com.nova.authorized.common.ApiPageAdapter;
 import com.nova.authorized.common.ApiPageParam;
 import com.nova.authorized.converter.UserConverter;
@@ -84,12 +83,6 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void updateById(Long tenantId, UserUpdateRequest request) {
-        if (AuthHolder.isLoggedIn() && !AuthHolder.isPlatformAdmin()) {
-            // 非平台超管用户 不能 操作其他租户 的用户
-            if (!tenantId.equals(AuthHolder.getLoginUser().getTenantId())) {
-                throw new BusinessException(HttpStatus.FORBIDDEN, "Invalid tenant id");
-            }
-        }
         User user = this.userConverter.toUser(request);
         this.userDao.updateById(user);
         UserTenantUpdateRequest userTenantUpdateRequest = new UserTenantUpdateRequest();
