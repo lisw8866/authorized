@@ -8,11 +8,16 @@ import com.nova.authorized.common.ApiPageAdapter;
 import com.nova.authorized.common.ApiPageParam;
 import com.nova.authorized.converter.DeptConverter;
 import com.nova.authorized.dao.DeptDao;
+import com.nova.authorized.dao.RoleDao;
+import com.nova.authorized.dao.UserDeptDao;
+import com.nova.authorized.dao.UserRoleDao;
 import com.nova.authorized.entity.dto.dept.DeptCreateRequest;
 import com.nova.authorized.entity.dto.dept.DeptQueryRequest;
 import com.nova.authorized.entity.dto.dept.DeptUpdateRequest;
 import com.nova.authorized.entity.dto.dept.DeptUserQueryRequest;
 import com.nova.authorized.entity.po.Dept;
+import com.nova.authorized.entity.po.UserDept;
+import com.nova.authorized.entity.po.UserRole;
 import com.nova.authorized.entity.vo.DeptUserDetailVO;
 import com.nova.authorized.entity.vo.DeptVO;
 import com.nova.authorized.entity.vo.RoleVO;
@@ -29,10 +34,17 @@ public class DeptServiceImpl implements DeptService {
 
     private final DeptDao deptDao;
     private final DeptConverter deptConverter;
+    private final UserDeptDao userDeptDao;
+    private final UserRoleDao userRoleDao;
+    private final RoleDao roleDao;
 
-    public DeptServiceImpl(DeptDao deptDao, DeptConverter deptConverter) {
+    public DeptServiceImpl(DeptDao deptDao, DeptConverter deptConverter,
+                           UserDeptDao userDeptDao, UserRoleDao userRoleDao, RoleDao roleDao) {
         this.deptDao = deptDao;
         this.deptConverter = deptConverter;
+        this.userDeptDao = userDeptDao;
+        this.userRoleDao = userRoleDao;
+        this.roleDao = roleDao;
     }
 
     @Override
@@ -65,7 +77,9 @@ public class DeptServiceImpl implements DeptService {
 
     @Override
     public void delete(Long id) {
-        // TODO: implement delete
+        this.deptDao.deleteById(id);
+        this.userDeptDao.delete(new LambdaQueryWrapper<UserDept>()
+                .eq(UserDept::getDeptId, id));
     }
 
     @Override
@@ -81,8 +95,9 @@ public class DeptServiceImpl implements DeptService {
 
     @Override
     public IPage<DeptVO> pageList(Long tenantId, DeptQueryRequest request, ApiPageParam apiPageParam) {
-        // TODO: implement paginated dept query
-        return null;
+        request.setTenantId(tenantId);
+        Page<DeptVO> page = ApiPageAdapter.toPage(apiPageParam);
+        return this.deptDao.pageList(request, page);
     }
 
     @Override
@@ -90,13 +105,11 @@ public class DeptServiceImpl implements DeptService {
         Dept dept = this.deptDao.selectOne(new LambdaQueryWrapper<Dept>()
                 .eq(Dept::getTenantId, tenantId).eq(Dept::getId, id));
         if (dept == null) return null;
-        // TODO: add parentName and childCount via converter
         return deptConverter.toVO(dept);
     }
 
     @Override
     public List<DeptVO> treeList(Long tenantId) {
-        // TODO: implement tree structure query
         List<Dept> depts = this.deptDao.selectList(new LambdaQueryWrapper<Dept>()
                 .eq(Dept::getTenantId, tenantId)
                 .eq(Dept::getStatus, DeptStatus.ACTIVE.getCode())
@@ -123,37 +136,74 @@ public class DeptServiceImpl implements DeptService {
 
     @Override
     public void addMember(Long tenantId, Long deptId, List<Long> userIdList) {
-        // TODO: implement add member
-        throw new BusinessException(5000, "TODO: not implemented");
+        for (Long userId : userIdList) {
+            Long count = this.userDeptDao.selectCount(new LambdaQueryWrapper<UserDept>()
+                    .eq(UserDept::getTenantId, tenantId)
+                    .eq(UserDept::getUserId, userId)
+                    .eq(UserDept::getDeptId, deptId));
+            if (count > 0) continue;
+            UserDept userDept = new UserDept();
+            userDept.setTenantId(tenantId);
+            userDept.setUserId(userId);
+            userDept.setDeptId(deptId);
+            this.userDeptDao.insert(userDept);
+        }
     }
 
     @Override
     public void removeMember(Long tenantId, Long deptId, List<Long> userIdList) {
-        // TODO: implement remove member
-        throw new BusinessException(5000, "TODO: not implemented");
+        this.userDeptDao.delete(new LambdaQueryWrapper<UserDept>()
+                .eq(UserDept::getTenantId, tenantId)
+                .eq(UserDept::getDeptId, deptId)
+                .in(UserDept::getUserId, userIdList));
     }
 
     @Override
     public IPage<DeptUserDetailVO> pageMemberList(Long tenantId, Long deptId, DeptUserQueryRequest request, ApiPageParam apiPageParam) {
-        // TODO: implement paginated member list
-        return null;
+        Page<DeptUserDetailVO> page = ApiPageAdapter.toPage(apiPageParam);
+        return this.deptDao.pageListMemberDetail(tenantId, deptId, request, page);
     }
 
     @Override
     public void bindMemberRole(Long tenantId, Long deptId, Long userId, Long roleId) {
-        // TODO: implement bind role
-        throw new BusinessException(5000, "TODO: not implemented");
+        Long memberCount = this.userDeptDao.selectCount(new LambdaQueryWrapper<UserDept>()
+                .eq(UserDept::getTenantId, tenantId)
+                .eq(UserDept::getDeptId, deptId)
+                .eq(UserDept::getUserId, userId));
+        if (memberCount == 0) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "该用户不是此部门的成员");
+        }
+        Long roleCount = this.userRoleDao.selectCount(new LambdaQueryWrapper<UserRole>()
+                .eq(UserRole::getTenantId, tenantId)
+                .eq(UserRole::getUserId, userId)
+                .eq(UserRole::getRoleId, roleId));
+        if (roleCount > 0) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "该用户已绑定此角色");
+        }
+        UserRole userRole = new UserRole();
+        userRole.setTenantId(tenantId);
+        userRole.setUserId(userId);
+        userRole.setRoleId(roleId);
+        this.userRoleDao.insert(userRole);
     }
 
     @Override
     public void unbindMemberRole(Long tenantId, Long deptId, Long userId, Long roleId) {
-        // TODO: implement unbind role
-        throw new BusinessException(5000, "TODO: not implemented");
+        this.userRoleDao.delete(new LambdaQueryWrapper<UserRole>()
+                .eq(UserRole::getTenantId, tenantId)
+                .eq(UserRole::getUserId, userId)
+                .eq(UserRole::getRoleId, roleId));
     }
 
     @Override
     public List<RoleVO> getMemberRoles(Long tenantId, Long deptId, Long userId) {
-        // TODO: implement get member roles
-        return List.of();
+        Long memberCount = this.userDeptDao.selectCount(new LambdaQueryWrapper<UserDept>()
+                .eq(UserDept::getTenantId, tenantId)
+                .eq(UserDept::getDeptId, deptId)
+                .eq(UserDept::getUserId, userId));
+        if (memberCount == 0) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "该用户不是此部门的成员");
+        }
+        return this.roleDao.listByUserId(tenantId, userId);
     }
 }
