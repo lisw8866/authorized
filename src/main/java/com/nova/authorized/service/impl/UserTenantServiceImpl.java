@@ -65,11 +65,6 @@ public class UserTenantServiceImpl implements UserTenantService {
 
     @Override
     public void create(Long tenantId, Long userId, UserTenantCreateRequest request) {
-        if (AuthHolder.isLoggedIn() && !AuthHolder.isPlatformAdmin()) {
-            if (!tenantId.equals(AuthHolder.getLoginUser().getTenantId())) {
-                throw new BusinessException(HttpStatus.FORBIDDEN, "Requires platform super administrator privileges");
-            }
-        }
         if (exists(tenantId, userId)) {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "User is already assigned to this tenant");
         }

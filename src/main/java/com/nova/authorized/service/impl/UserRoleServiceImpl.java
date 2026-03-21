@@ -54,12 +54,6 @@ public class UserRoleServiceImpl implements UserRoleService {
 
     @Override
     public void create(Long tenantId, Long userId, List<Long> roleIds) {
-        if (AuthHolder.isLoggedIn() && !AuthHolder.isPlatformAdmin()) {
-            // 非平台超管用户 不能 操作其他租户数据
-            if (!tenantId.equals(AuthHolder.getLoginUser().getTenantId())) {
-                throw new BusinessException(HttpStatus.FORBIDDEN, "Invalid tenant id");
-            }
-        }
         List<UserRole> result = Lists.newArrayList();
         for (Long roleId : roleIds) {
             validate(tenantId, userId, roleId);

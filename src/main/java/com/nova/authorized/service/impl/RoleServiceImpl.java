@@ -42,12 +42,6 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public Long create(Long tenantId, RoleCreateRequest request) {
-        if (AuthHolder.getLoginUser() != null && AuthHolder.getLoginUser().getTenantId() != 0L) {
-            //  非平台超管用户 不能创建其他租户的角色
-            if (!tenantId.equals(AuthHolder.getLoginUser().getTenantId())) {
-                throw new BusinessException(HttpStatus.FORBIDDEN, "Invalid tenant id");
-            }
-        }
         assertRoleCodeUnique(tenantId, request);
         Role role = this.roleConverter.toRole(tenantId, request);
         this.roleDao.insert(role);
