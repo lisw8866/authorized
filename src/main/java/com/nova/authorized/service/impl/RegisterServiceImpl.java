@@ -10,11 +10,13 @@ import com.nova.authorized.enums.PermissionScope;
 import com.nova.authorized.enums.TenantType;
 import com.nova.authorized.service.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
 
 @Service
+@Transactional(rollbackFor = Exception.class)
 public class RegisterServiceImpl implements RegisterService {
 
     private final UserService userService;
