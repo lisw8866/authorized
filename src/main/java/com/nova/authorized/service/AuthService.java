@@ -1,7 +1,6 @@
 package com.nova.authorized.service;
 
 import com.nova.authorized.auth.AuthCurrentResponse;
-import com.nova.authorized.auth.LoginResponse;
 import com.nova.authorized.entity.dto.user.ChangePasswordRequest;
 import com.nova.authorized.entity.po.User;
 import com.nova.authorized.entity.vo.TenantUserDetailVO;
@@ -33,6 +32,4 @@ public interface AuthService {
     AuthCurrentResponse loadAuthCurrentInfo(Long tenantId, Long userId);
 
     void changePassword(Long tenantId, Long userId, ChangePasswordRequest request);
-
-    LoginResponse refreshToken(String refreshToken);
 }

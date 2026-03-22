@@ -26,7 +26,7 @@ public class SecurityConfig {
 
     private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
-    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final GatewayUserFilter gatewayUserFilter;
 
 
     @Autowired
@@ -34,12 +34,12 @@ public class SecurityConfig {
             AuthUserDetailsService authUserDetailsService,
             PasswordEncoder passwordEncoder,
             JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint,
-            JwtAuthenticationFilter jwtAuthenticationFilter
+            GatewayUserFilter gatewayUserFilter
     ) {
         this.authUserDetailsService = authUserDetailsService;
         this.passwordEncoder = passwordEncoder;
         this.jwtAuthenticationEntryPoint = jwtAuthenticationEntryPoint;
-        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.gatewayUserFilter = gatewayUserFilter;
     }
 
     @Bean
@@ -47,11 +47,7 @@ public class SecurityConfig {
         http
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/auth/login", "/auth/login-temp", "/auth/register",
-                                "/auth/forgot-password", "/auth/reset-password", "/auth/captcha/send"
-                        ).permitAll()
-                        .requestMatchers("/auth/select-tenant").hasAuthority("ROLE_TEMP_USER")
+                        .requestMatchers("/internal/**").permitAll()
                         .requestMatchers(
                                 "/swagger-ui.html",
                                 "/swagger-ui/**",
@@ -67,7 +63,7 @@ public class SecurityConfig {
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(this.jwtAuthenticationEntryPoint) // 未认证
                 )
-                .addFilterBefore(this.jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(this.gatewayUserFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 
