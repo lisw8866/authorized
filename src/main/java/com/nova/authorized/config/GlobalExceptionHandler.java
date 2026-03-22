@@ -7,7 +7,6 @@ import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -16,23 +15,6 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
-
-    /**
-     * 处理Spring Security权限异常
-     */
-    @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ApiResponse<Void>> handleAccessDeniedException(AccessDeniedException e) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiResponse.error(HttpStatus.FORBIDDEN.value(), e.getMessage()));
-    }
-
-    /**
-     * 处理 Spring Security认证异常
-     */
-//    @ExceptionHandler(AuthenticationException.class)
-//    public ApiResponse<Void> handleAuthenticationException(AuthenticationException e) {
-//        log.warn("认证失败: {}", e.getMessage());
-//        return ApiResponse.error(401, "请先登录");
-//    }
 
     /**
      * 处理 业务异常

@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: authorized
+  cloud:
+    loadbalancer:
+      enabled: true
+    nacos:
+      server-addr: localhost:18848
+      discovery:
+        namespace: public
+        ip: 127.0.0.1
+        port: 8081
+      config:
+        namespace: public
+        file-extension: yaml

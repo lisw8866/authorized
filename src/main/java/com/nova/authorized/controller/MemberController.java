@@ -1,14 +1,14 @@
 package com.nova.authorized.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.nova.authorized.auth.AuthUser;
+import com.nova.authorized.auth.SecurityContext;
+import com.nova.authorized.auth.TokenInfo;
 import com.nova.authorized.common.ApiPageParam;
 import com.nova.authorized.entity.dto.member.MemberCreateRequest;
 import com.nova.authorized.entity.dto.member.MemberUpdateRequest;
 import com.nova.authorized.entity.dto.tenant.UserTenantCreateRequest;
 import com.nova.authorized.entity.dto.tenant.UserTenantQueryRequest;
 import com.nova.authorized.entity.dto.tenant.UserTenantUpdateRequest;
-import com.nova.authorized.entity.dto.user.UserRegisterRequest;
 import com.nova.authorized.entity.po.UserRole;
 import com.nova.authorized.entity.vo.TenantUserDetailVO;
 import com.nova.authorized.entity.vo.DeptVO;
@@ -29,8 +29,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -50,11 +48,13 @@ public class MemberController {
     private final WorkspaceDao workspaceDao;
     private final UserWorkspaceDao userWorkspaceDao;
     private final WorkspaceConverter workspaceConverter;
+    private final SecurityContext securityContext;
 
     public MemberController(UserTenantService userTenantService, UserRoleService userRoleService,
                              RegisterService registerService, DeptDao deptDao, UserDeptDao userDeptDao,
                              DeptConverter deptConverter, WorkspaceDao workspaceDao,
-                             UserWorkspaceDao userWorkspaceDao, WorkspaceConverter workspaceConverter) {
+                             UserWorkspaceDao userWorkspaceDao, WorkspaceConverter workspaceConverter,
+                             SecurityContext securityContext) {
         this.userTenantService = userTenantService;
         this.userRoleService = userRoleService;
         this.registerService = registerService;
@@ -64,27 +64,28 @@ public class MemberController {
         this.workspaceDao = workspaceDao;
         this.userWorkspaceDao = userWorkspaceDao;
         this.workspaceConverter = workspaceConverter;
+        this.securityContext = securityContext;
     }
 
     @Operation(summary = "分页查询成员")
     @GetMapping
-    @PreAuthorize("@rbacService.hasPermission('member:query')")
-    public IPage<TenantUserDetailVO> pageList(@AuthenticationPrincipal AuthUser principal, UserTenantQueryRequest request, ApiPageParam apiPageParam) {
+    public IPage<TenantUserDetailVO> pageList(UserTenantQueryRequest request, ApiPageParam apiPageParam) {
+        TokenInfo principal = securityContext.getCurrentUser();
         request.setTenantId(principal.getTenantId());
         return this.userTenantService.pageDetailList(request, apiPageParam);
     }
 
     @Operation(summary = "查询成员详情")
     @GetMapping(value = "/{userId}")
-    @PreAuthorize("@rbacService.hasPermission('member:query')")
-    public TenantUserDetailVO getDetailById(@AuthenticationPrincipal AuthUser principal, @PathVariable(name = "userId") Long userId) {
+    public TenantUserDetailVO getDetailById(@PathVariable(name = "userId") Long userId) {
+        TokenInfo principal = securityContext.getCurrentUser();
         return this.userTenantService.getDetailById(principal.getTenantId(), userId);
     }
 
     @Operation(summary = "创建成员")
     @PostMapping
-    @PreAuthorize("@rbacService.hasPermission('member:create')")
-    public void create(@AuthenticationPrincipal AuthUser principal, @RequestBody @Valid MemberCreateRequest request) {
+    public void create(@RequestBody @Valid MemberCreateRequest request) {
+        TokenInfo principal = securityContext.getCurrentUser();
         UserTenantCreateRequest createRequest = new UserTenantCreateRequest();
         createRequest.setUsername(request.getUsername());
         this.userTenantService.create(principal.getTenantId(), request.getUserId(), createRequest);
@@ -95,8 +96,8 @@ public class MemberController {
 
     @Operation(summary = "更新成员")
     @PutMapping(value = "/{userId}")
-    @PreAuthorize("@rbacService.hasPermission('member:update')")
-    public void update(@AuthenticationPrincipal AuthUser principal, @PathVariable(name = "userId") Long userId, @RequestBody @Valid MemberUpdateRequest request) {
+    public void update(@PathVariable(name = "userId") Long userId, @RequestBody @Valid MemberUpdateRequest request) {
+        TokenInfo principal = securityContext.getCurrentUser();
         UserTenantUpdateRequest updateRequest = new UserTenantUpdateRequest();
         updateRequest.setUsername(request.getUsername());
         this.userTenantService.update(principal.getTenantId(), userId, updateRequest);
@@ -104,57 +105,57 @@ public class MemberController {
 
     @Operation(summary = "停用成员")
     @PutMapping(value = "/{userId}/disable")
-    @PreAuthorize("@rbacService.hasPermission('member:disable')")
-    public void disable(@AuthenticationPrincipal AuthUser principal, @PathVariable(name = "userId") Long userId) {
+    public void disable(@PathVariable(name = "userId") Long userId) {
+        TokenInfo principal = securityContext.getCurrentUser();
         this.userTenantService.changeStatus(principal.getTenantId(), userId, UserTenantStatus.DISABLED);
     }
 
     @Operation(summary = "启用成员")
     @PutMapping(value = "/{userId}/enable")
-    @PreAuthorize("@rbacService.hasPermission('member:enable')")
-    public void enable(@AuthenticationPrincipal AuthUser principal, @PathVariable(name = "userId") Long userId) {
+    public void enable(@PathVariable(name = "userId") Long userId) {
+        TokenInfo principal = securityContext.getCurrentUser();
         this.userTenantService.changeStatus(principal.getTenantId(), userId, UserTenantStatus.ACTIVE);
     }
 
     @Operation(summary = "解锁成员")
     @PutMapping(value = "/{userId}/unlock")
-    @PreAuthorize("@rbacService.hasPermission('member:enable')")
-    public void unlock(@AuthenticationPrincipal AuthUser principal, @PathVariable(name = "userId") Long userId) {
+    public void unlock(@PathVariable(name = "userId") Long userId) {
+        TokenInfo principal = securityContext.getCurrentUser();
         this.userTenantService.changeStatus(principal.getTenantId(), userId, UserTenantStatus.ACTIVE);
     }
 
     @Operation(summary = "查询成员角色")
     @GetMapping(value = "/{userId}/role")
-    @PreAuthorize("@rbacService.hasPermission('member:role-query')")
-    public List<UserRole> listUserRoleBind(@AuthenticationPrincipal AuthUser principal, @PathVariable(name = "userId") Long userId) {
+    public List<UserRole> listUserRoleBind(@PathVariable(name = "userId") Long userId) {
+        TokenInfo principal = securityContext.getCurrentUser();
         return this.userRoleService.list(principal.getTenantId(), userId);
     }
 
     @Operation(summary = "绑定成员角色")
     @PostMapping(value = "/{userId}/role")
-    @PreAuthorize("@rbacService.hasPermission('member:role-bind')")
-    public void bindUserRole(@AuthenticationPrincipal AuthUser principal, @PathVariable(name = "userId") Long userId, @RequestBody List<Long> roleIds) {
+    public void bindUserRole(@PathVariable(name = "userId") Long userId, @RequestBody List<Long> roleIds) {
+        TokenInfo principal = securityContext.getCurrentUser();
         this.userRoleService.create(principal.getTenantId(), userId, roleIds);
     }
 
     @Operation(summary = "解绑成员角色")
     @PutMapping(value = "/{userId}/role/unbind")
-    @PreAuthorize("@rbacService.hasPermission('member:role-unbind')")
-    public void unbindUserRole(@AuthenticationPrincipal AuthUser principal, @PathVariable(name = "userId") Long userId, @RequestBody List<Long> roleIds) {
+    public void unbindUserRole(@PathVariable(name = "userId") Long userId, @RequestBody List<Long> roleIds) {
+        TokenInfo principal = securityContext.getCurrentUser();
         this.userRoleService.delete(principal.getTenantId(), userId, roleIds);
     }
 
     @Operation(summary = "检查用户名是否存在")
     @GetMapping("/exists/username")
-    @PreAuthorize("@rbacService.hasPermission('member:query')")
-    public boolean checkUsernameExists(@AuthenticationPrincipal AuthUser principal, @RequestParam(name = "username") String username) {
+    public boolean checkUsernameExists(@RequestParam(name = "username") String username) {
+        TokenInfo principal = securityContext.getCurrentUser();
         return this.userTenantService.existsByUsername(principal.getTenantId(), username);
     }
 
     @Operation(summary = "查询成员所属部门")
     @GetMapping(value = "/{userId}/dept")
-    @PreAuthorize("@rbacService.hasPermission('member:query')")
-    public List<DeptVO> listMemberDept(@AuthenticationPrincipal AuthUser principal, @PathVariable(name = "userId") Long userId) {
+    public List<DeptVO> listMemberDept(@PathVariable(name = "userId") Long userId) {
+        TokenInfo principal = securityContext.getCurrentUser();
         List<UserDept> userDepts = this.userDeptDao.selectList(new LambdaQueryWrapper<UserDept>()
                 .eq(UserDept::getTenantId, principal.getTenantId())
                 .eq(UserDept::getUserId, userId));
@@ -167,8 +168,8 @@ public class MemberController {
 
     @Operation(summary = "查询成员所属工作空间")
     @GetMapping(value = "/{userId}/workspace")
-    @PreAuthorize("@rbacService.hasPermission('member:query')")
-    public List<WorkspaceVO> listMemberWorkspace(@AuthenticationPrincipal AuthUser principal, @PathVariable(name = "userId") Long userId) {
+    public List<WorkspaceVO> listMemberWorkspace(@PathVariable(name = "userId") Long userId) {
+        TokenInfo principal = securityContext.getCurrentUser();
         List<UserWorkspace> userWorkspaces = this.userWorkspaceDao.selectList(new LambdaQueryWrapper<UserWorkspace>()
                 .eq(UserWorkspace::getTenantId, principal.getTenantId())
                 .eq(UserWorkspace::getUserId, userId));

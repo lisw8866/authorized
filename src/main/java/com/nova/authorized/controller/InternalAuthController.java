@@ -3,15 +3,12 @@ package com.nova.authorized.controller;
 import com.nova.authorized.auth.AuthCurrentResponse;
 import com.nova.authorized.entity.dto.user.ChangePasswordRequest;
 import com.nova.authorized.entity.dto.user.UserRegisterRequest;
+import com.nova.authorized.entity.po.User;
 import com.nova.authorized.entity.vo.TenantUserDetailVO;
 import com.nova.authorized.exception.BusinessException;
 import com.nova.authorized.service.AuthService;
 import com.nova.authorized.service.RegisterService;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import com.nova.authorized.auth.AuthUser;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,32 +21,28 @@ import java.util.Map;
 @RequestMapping("/internal/auth")
 public class InternalAuthController {
 
-    private final AuthenticationManager authenticationManager;
     private final AuthService authService;
     private final RegisterService registerService;
+    private final PasswordEncoder passwordEncoder;
 
-    public InternalAuthController(AuthenticationManager authenticationManager,
-                                  AuthService authService,
-                                  RegisterService registerService) {
-        this.authenticationManager = authenticationManager;
+    public InternalAuthController(AuthService authService,
+                                  RegisterService registerService,
+                                  PasswordEncoder passwordEncoder) {
         this.authService = authService;
         this.registerService = registerService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @PostMapping("/verify-credentials")
     public Map<String, Object> verifyCredentials(@RequestBody Map<String, String> request) {
         String username = request.get("username");
         String password = request.get("password");
-        Authentication authentication;
-        try {
-            authentication = this.authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(username, password)
-            );
-        } catch (BadCredentialsException e) {
+
+        User user = this.authService.loadByEmailOrPhone(username);
+        if (user == null || !passwordEncoder.matches(password, user.getPassword())) {
             throw new BusinessException(5001, "用户名或密码错误");
         }
-        AuthUser authUser = (AuthUser) authentication.getPrincipal();
-        return Map.of("userId", authUser.getUserId());
+        return Map.of("userId", user.getId());
     }
 
     @GetMapping("/users/{userId}/tenants")

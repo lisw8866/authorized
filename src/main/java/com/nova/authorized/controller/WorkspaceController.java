@@ -1,7 +1,8 @@
 package com.nova.authorized.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.nova.authorized.auth.AuthUser;
+import com.nova.authorized.auth.SecurityContext;
+import com.nova.authorized.auth.TokenInfo;
 import com.nova.authorized.common.ApiPageParam;
 import com.nova.authorized.entity.dto.workspace.WorkspaceCreateRequest;
 import com.nova.authorized.entity.dto.workspace.WorkspaceQueryRequest;
@@ -14,8 +15,6 @@ import com.nova.authorized.service.WorkspaceService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,73 +25,74 @@ import java.util.List;
 public class WorkspaceController {
 
     private final WorkspaceService workspaceService;
+    private final SecurityContext securityContext;
 
-    public WorkspaceController(WorkspaceService workspaceService) {
+    public WorkspaceController(WorkspaceService workspaceService, SecurityContext securityContext) {
         this.workspaceService = workspaceService;
+        this.securityContext = securityContext;
     }
 
     @Operation(summary = "创建工作空间")
     @PostMapping
-    @PreAuthorize("@rbacService.hasPermission('workspace:create')")
-    public void create(@AuthenticationPrincipal AuthUser principal, @RequestBody @Valid WorkspaceCreateRequest request) {
+    public void create(@RequestBody @Valid WorkspaceCreateRequest request) {
+        TokenInfo principal = securityContext.getCurrentUser();
         this.workspaceService.create(principal.getTenantId(), request);
     }
 
     @Operation(summary = "更新工作空间")
     @PutMapping("/{id}")
-    @PreAuthorize("@rbacService.hasPermission('workspace:update')")
-    public void update(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id, @RequestBody @Valid WorkspaceUpdateRequest request) {
+    public void update(@PathVariable Long id, @RequestBody @Valid WorkspaceUpdateRequest request) {
+        TokenInfo principal = securityContext.getCurrentUser();
         this.workspaceService.updateById(principal.getTenantId(), id, request);
     }
 
     @Operation(summary = "分页查询工作空间")
     @GetMapping
-    @PreAuthorize("@rbacService.hasPermission('workspace:query')")
-    public IPage<WorkspaceVO> pageList(@AuthenticationPrincipal AuthUser principal, WorkspaceQueryRequest request, ApiPageParam apiPageParam) {
+    public IPage<WorkspaceVO> pageList(WorkspaceQueryRequest request, ApiPageParam apiPageParam) {
+        TokenInfo principal = securityContext.getCurrentUser();
         return this.workspaceService.pageList(principal.getTenantId(), request, apiPageParam);
     }
 
     @Operation(summary = "列表查询工作空间")
     @GetMapping("/list")
-    @PreAuthorize("@rbacService.hasPermission('workspace:query')")
-    public List<WorkspaceVO> list(@AuthenticationPrincipal AuthUser principal, WorkspaceQueryRequest request) {
+    public List<WorkspaceVO> list(WorkspaceQueryRequest request) {
+        TokenInfo principal = securityContext.getCurrentUser();
         return this.workspaceService.list(principal.getTenantId(), request);
     }
 
     @Operation(summary = "工作空间详情")
     @GetMapping("/{id}")
-    @PreAuthorize("@rbacService.hasPermission('workspace:query')")
-    public WorkspaceVO getDetailById(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id) {
+    public WorkspaceVO getDetailById(@PathVariable Long id) {
+        TokenInfo principal = securityContext.getCurrentUser();
         return this.workspaceService.getDetailById(principal.getTenantId(), id);
     }
 
     @Operation(summary = "检查编码是否存在")
     @GetMapping("/exists/code")
-    @PreAuthorize("@rbacService.hasPermission('workspace:query')")
-    public boolean checkCodeExists(@AuthenticationPrincipal AuthUser principal,
-                                   @RequestParam(name = "workspaceId", required = false) Long workspaceId,
+    public boolean checkCodeExists(@RequestParam(name = "workspaceId", required = false) Long workspaceId,
                                    @RequestParam(name = "code") String code) {
+        TokenInfo principal = securityContext.getCurrentUser();
         return this.workspaceService.checkCodeExists(principal.getTenantId(), workspaceId, code);
     }
 
     @Operation(summary = "启用工作空间")
     @PutMapping("/{id}/enable")
-    @PreAuthorize("@rbacService.hasPermission('workspace:enable')")
-    public void enable(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id) {
+    public void enable(@PathVariable Long id) {
+        TokenInfo principal = securityContext.getCurrentUser();
         this.workspaceService.changeStatus(principal.getTenantId(), id, WorkspaceStatus.ACTIVE);
     }
 
     @Operation(summary = "禁用工作空间")
     @PutMapping("/{id}/disable")
-    @PreAuthorize("@rbacService.hasPermission('workspace:disable')")
-    public void disable(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id) {
+    public void disable(@PathVariable Long id) {
+        TokenInfo principal = securityContext.getCurrentUser();
         this.workspaceService.changeStatus(principal.getTenantId(), id, WorkspaceStatus.DISABLED);
     }
 
     @Operation(summary = "归档工作空间")
     @PutMapping("/{id}/archive")
-    @PreAuthorize("@rbacService.hasPermission('workspace:archive')")
-    public void archive(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id) {
+    public void archive(@PathVariable Long id) {
+        TokenInfo principal = securityContext.getCurrentUser();
         this.workspaceService.archive(principal.getTenantId(), id);
     }
 
@@ -100,20 +100,22 @@ public class WorkspaceController {
 
     @Operation(summary = "邀请用户加入工作空间")
     @PostMapping("/{id}/invite")
-    @PreAuthorize("@rbacService.hasPermission('workspace-member:add')")
-    public void invite(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id, @RequestBody List<Long> userIdList) {
+    public void invite(@PathVariable Long id, @RequestBody List<Long> userIdList) {
+        TokenInfo principal = securityContext.getCurrentUser();
         this.workspaceService.invite(principal.getTenantId(), id, userIdList);
     }
 
     @Operation(summary = "接受邀请")
     @PostMapping("/{id}/join")
-    public void join(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id) {
+    public void join(@PathVariable Long id) {
+        TokenInfo principal = securityContext.getCurrentUser();
         this.workspaceService.join(principal.getTenantId(), id, principal.getUserId());
     }
 
     @Operation(summary = "拒绝邀请")
     @PutMapping("/{id}/join/decline")
-    public void decline(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id) {
+    public void decline(@PathVariable Long id) {
+        TokenInfo principal = securityContext.getCurrentUser();
         this.workspaceService.decline(principal.getTenantId(), id, principal.getUserId());
     }
 
@@ -121,29 +123,29 @@ public class WorkspaceController {
 
     @Operation(summary = "添加工作空间成员")
     @PostMapping("/{id}/member")
-    @PreAuthorize("@rbacService.hasPermission('workspace-member:add')")
-    public void addMember(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id, @RequestBody List<Long> userIdList) {
+    public void addMember(@PathVariable Long id, @RequestBody List<Long> userIdList) {
+        TokenInfo principal = securityContext.getCurrentUser();
         this.workspaceService.addMember(principal.getTenantId(), id, userIdList);
     }
 
     @Operation(summary = "移除工作空间成员")
     @PutMapping("/{id}/member/remove")
-    @PreAuthorize("@rbacService.hasPermission('workspace-member:remove')")
-    public void removeMember(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id, @RequestBody List<Long> userIdList) {
+    public void removeMember(@PathVariable Long id, @RequestBody List<Long> userIdList) {
+        TokenInfo principal = securityContext.getCurrentUser();
         this.workspaceService.removeMember(principal.getTenantId(), id, userIdList);
     }
 
     @Operation(summary = "查询工作空间成员")
     @GetMapping("/{id}/member")
-    @PreAuthorize("@rbacService.hasPermission('workspace-member:query')")
-    public IPage<WorkspaceMemberVO> pageMemberList(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id, ApiPageParam apiPageParam) {
+    public IPage<WorkspaceMemberVO> pageMemberList(@PathVariable Long id, ApiPageParam apiPageParam) {
+        TokenInfo principal = securityContext.getCurrentUser();
         return this.workspaceService.pageMemberList(principal.getTenantId(), id, apiPageParam);
     }
 
-@Operation(summary = "查询工作空间邀请列表")
+    @Operation(summary = "查询工作空间邀请列表")
     @GetMapping("/{id}/invite")
-    @PreAuthorize("@rbacService.hasPermission('workspace-member:query')")
-    public List<WorkspaceInviteVO> listInvites(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id) {
+    public List<WorkspaceInviteVO> listInvites(@PathVariable Long id) {
+        TokenInfo principal = securityContext.getCurrentUser();
         return this.workspaceService.listInvites(principal.getTenantId(), id);
     }
 }

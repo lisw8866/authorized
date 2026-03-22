@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: 8081
 
 spring:
   datasource:
@@ -24,6 +24,7 @@ spring:
     validate-on-migrate: true
     clean-disabled: true
     encoding: UTF-8
+
 
 mybatis-plus:
   configuration:

@@ -1,7 +1,8 @@
 package com.nova.authorized.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.nova.authorized.auth.AuthUser;
+import com.nova.authorized.auth.SecurityContext;
+import com.nova.authorized.auth.TokenInfo;
 import com.nova.authorized.common.ApiPageParam;
 import com.nova.authorized.entity.dto.dept.DeptCreateRequest;
 import com.nova.authorized.entity.dto.dept.DeptQueryRequest;
@@ -14,8 +15,6 @@ import com.nova.authorized.service.DeptService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,66 +25,66 @@ import java.util.List;
 public class DeptController {
 
     private final DeptService deptService;
+    private final SecurityContext securityContext;
 
-    public DeptController(DeptService deptService) {
+    public DeptController(DeptService deptService, SecurityContext securityContext) {
         this.deptService = deptService;
+        this.securityContext = securityContext;
     }
 
     @Operation(summary = "创建部门")
     @PostMapping
-    @PreAuthorize("@rbacService.hasPermission('dept:create')")
-    public void create(@AuthenticationPrincipal AuthUser principal, @RequestBody @Valid DeptCreateRequest request) {
+    public void create(@RequestBody @Valid DeptCreateRequest request) {
+        TokenInfo principal = securityContext.getCurrentUser();
         this.deptService.create(principal.getTenantId(), request);
     }
 
     @Operation(summary = "更新部门")
     @PutMapping("/{id}")
-    @PreAuthorize("@rbacService.hasPermission('dept:update')")
-    public void update(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id, @RequestBody @Valid DeptUpdateRequest request) {
+    public void update(@PathVariable Long id, @RequestBody @Valid DeptUpdateRequest request) {
+        TokenInfo principal = securityContext.getCurrentUser();
         this.deptService.update(principal.getTenantId(), id, request);
     }
 
     @Operation(summary = "分页查询部门")
     @GetMapping
-    @PreAuthorize("@rbacService.hasPermission('dept:query')")
-    public IPage<DeptVO> pageList(@AuthenticationPrincipal AuthUser principal, DeptQueryRequest request, ApiPageParam apiPageParam) {
+    public IPage<DeptVO> pageList(DeptQueryRequest request, ApiPageParam apiPageParam) {
+        TokenInfo principal = securityContext.getCurrentUser();
         return this.deptService.pageList(principal.getTenantId(), request, apiPageParam);
     }
 
     @Operation(summary = "树形查询部门")
     @GetMapping("/list")
-    @PreAuthorize("@rbacService.hasPermission('dept:query')")
-    public List<DeptVO> list(@AuthenticationPrincipal AuthUser principal, DeptQueryRequest request) {
+    public List<DeptVO> list(DeptQueryRequest request) {
         return this.deptService.list(request);
     }
 
     @Operation(summary = "部门详情")
     @GetMapping("/{id}")
-    @PreAuthorize("@rbacService.hasPermission('dept:query')")
-    public DeptVO getDetailById(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id) {
+    public DeptVO getDetailById(@PathVariable Long id) {
+        TokenInfo principal = securityContext.getCurrentUser();
         return this.deptService.getDetailById(principal.getTenantId(), id);
     }
 
     @Operation(summary = "检查部门编码是否存在")
     @GetMapping("/exists/code")
-    @PreAuthorize("@rbacService.hasPermission('dept:query')")
-    public boolean checkCodeExists(@AuthenticationPrincipal AuthUser principal,
-                                   @RequestParam(name = "deptId", required = false) Long deptId,
+    public boolean checkCodeExists(@RequestParam(name = "deptId", required = false) Long deptId,
                                    @RequestParam(name = "code") String code) {
+        TokenInfo principal = securityContext.getCurrentUser();
         return this.deptService.checkCodeExists(principal.getTenantId(), deptId, code);
     }
 
     @Operation(summary = "启用部门")
     @PutMapping("/{id}/enable")
-    @PreAuthorize("@rbacService.hasPermission('dept:enable')")
-    public void enable(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id) {
+    public void enable(@PathVariable Long id) {
+        TokenInfo principal = securityContext.getCurrentUser();
         this.deptService.changeStatus(principal.getTenantId(), id, DeptStatus.ACTIVE);
     }
 
     @Operation(summary = "禁用部门")
     @PutMapping("/{id}/disable")
-    @PreAuthorize("@rbacService.hasPermission('dept:disable')")
-    public void disable(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id) {
+    public void disable(@PathVariable Long id) {
+        TokenInfo principal = securityContext.getCurrentUser();
         this.deptService.changeStatus(principal.getTenantId(), id, DeptStatus.DISABLED);
     }
 
@@ -93,23 +92,23 @@ public class DeptController {
 
     @Operation(summary = "添加部门成员")
     @PostMapping("/{id}/member")
-    @PreAuthorize("@rbacService.hasPermission('dept-member:add')")
-    public void addMember(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id, @RequestBody List<Long> userIdList) {
+    public void addMember(@PathVariable Long id, @RequestBody List<Long> userIdList) {
+        TokenInfo principal = securityContext.getCurrentUser();
         this.deptService.addMember(principal.getTenantId(), id, userIdList);
     }
 
     @Operation(summary = "移除部门成员")
     @PutMapping("/{id}/member/remove")
-    @PreAuthorize("@rbacService.hasPermission('dept-member:remove')")
-    public void removeMember(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id, @RequestBody List<Long> userIdList) {
+    public void removeMember(@PathVariable Long id, @RequestBody List<Long> userIdList) {
+        TokenInfo principal = securityContext.getCurrentUser();
         this.deptService.removeMember(principal.getTenantId(), id, userIdList);
     }
 
     @Operation(summary = "查询部门成员")
     @GetMapping("/{id}/member")
-    @PreAuthorize("@rbacService.hasPermission('dept-member:query')")
-    public IPage<DeptUserDetailVO> pageMemberList(@AuthenticationPrincipal AuthUser principal, @PathVariable Long id,
+    public IPage<DeptUserDetailVO> pageMemberList(@PathVariable Long id,
                                                    DeptUserQueryRequest request, ApiPageParam apiPageParam) {
+        TokenInfo principal = securityContext.getCurrentUser();
         return this.deptService.pageMemberList(principal.getTenantId(), id, request, apiPageParam);
     }
 }

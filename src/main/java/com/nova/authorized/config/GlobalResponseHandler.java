@@ -19,7 +19,7 @@ public class GlobalResponseHandler implements ResponseBodyAdvice<Object> {
     public boolean supports(@NonNull MethodParameter returnType, @NonNull Class<? extends HttpMessageConverter<?>> converterType) {
 
         /*
-          String 在 Spring MVC 里是“特权阶级”
+          String 在 Spring MVC 里是”特权阶级”
           controller 返回 String spring 在 advice 之前会转为 StringHttpMessageConverter
          */
         if (String.class.isAssignableFrom(returnType.getParameterType())) {
@@ -32,6 +32,11 @@ public class GlobalResponseHandler implements ResponseBodyAdvice<Object> {
     public Object beforeBodyWrite(Object body, @NonNull MethodParameter returnType, @NonNull MediaType selectedContentType,
                                   @NonNull Class<? extends HttpMessageConverter<?>> selectedConverterType,
                                   @NonNull ServerHttpRequest request, @NonNull ServerHttpResponse response) {
+
+        // 内部 Feign 接口直接返回原始数据，不包装 ApiResponse
+        if (request.getURI().getPath().startsWith("/internal/")) {
+            return body;
+        }
 
         if (body == null) {
             return ApiResponse.ok();
